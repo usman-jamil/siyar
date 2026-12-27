@@ -38,13 +38,13 @@ market:
   seconds: 20
   loop: true
   lufs: -32
-  node: null
+  node: ybukmnlhFbBdYLBQ0sv8
 caravan:
   prompt: Slow heavy padded footsteps on sand, creaking leather saddles and ropes, steady pace
   seconds: 20
   loop: true
   lufs: -31
-  node: null
+  node: AcO8OWzQPVe0waZZ2pJz
 cave:
   prompt: Very quiet low air tone inside a small rock cave, still and close
   seconds: 20
@@ -62,7 +62,7 @@ cloth-tear:
   seconds: 2
   loop: false
   lufs: -26
-  node: null
+  node: XyV8rynsYXtrz0w1kl7G
 sacks:
   prompt: Heavy cloth sacks set down one after another on packed earth
   seconds: 4
@@ -74,10 +74,10 @@ rumble:
   seconds: 6
   loop: false
   lufs: -26
-  node: null
+  node: QG3KqB0M3BxuVb6xquY9
 pen:
   prompt: Reed pen scratching slowly on dry parchment, close and quiet
   seconds: 15
   loop: true
   lufs: -31
-  node: null
+  node: AAHomt5mvSqjxa1GJAFZ

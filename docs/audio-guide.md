@@ -20,9 +20,8 @@ Do not change a voice without asking.
 ## Where the work stands
 
 - One passage is finished in both languages as a trial: "Before Islam" from Asma's story.
-- No full story or introduction has been recorded.
 - All 11 Urdu translations are in `contents/ur`. Their `status` still says they await proofreading.
-- Abu Bakr is first. His four recording scripts are written. Both covers are recorded and in `contents/`. The full stories are not recorded yet.
+- Abu Bakr is first. Both covers and both full stories are recorded and in `contents/`: the English story is 12 min 56 s, the Urdu 16 min 40 s. The owner has listened to them and approved them.
 
 ## Before recording a story
 
@@ -110,11 +109,15 @@ They are in the ElevenLabs flow "Siyar trial - Asma, before Islam (Urdu)", flow 
 | Distant battle | `1GxJC0VXtUDJhA4mnAww` | 10 s | -27 LUFS |
 | Crowd murmur | `gsz8VBrqeBB6OFAHsM5U` | 8 s | -28 LUFS |
 
+The others are in `contents/sounds.yaml`.
+
 New sounds: `eleven_text_to_sound_v3`, one clear sound per prompt, no words about pictures. They cost a few credits each.
 
 ## Mixing
 
-`docs/audio-mix-example.py` is the script that made the approved Urdu trial. It is an example, not a finished tool: its times belong to that one passage. It needs `ffmpeg`, `numpy` and `pyloudnorm`.
+`docs/audio-mix-story.py` mixes a full story from its script, so no times are typed by hand. The notes at the top say how to run it. It also writes the caption times, and reports silences that are not silent and places where the background comes close to the voice. In the ElevenLabs sandbox use `size: large`: the normal size ran out of memory on the Urdu story.
+
+`docs/audio-mix-example.py` is the older script that made the approved Urdu trial. Its times belong to that one passage.
 
 - Voice at -17 LUFS before mixing, finished file at -16 LUFS.
 - 2.5 seconds of breeze before the first word, and 4.5 seconds after the last.
@@ -122,7 +125,7 @@ New sounds: `eleven_text_to_sound_v3`, one clear sound per prompt, no words abou
 - The battle starts just before its sentence. The crowd starts 1.3 seconds before its sentence and stops at once when it ends.
 - After the battle, wait about two seconds in full silence.
 
-A full story needs the same steps for each section, joined at the end. Turn the example into a proper script before recording the full stories, so that each story is described by data and not by edited code.
+Record one section (`##` heading) at a time, the title together with the first. The mixer joins them.
 
 ## Working with the ElevenLabs connector
 
@@ -132,13 +135,14 @@ A full story needs the same steps for each section, joined at the end. Turn the 
 - `creative_transcribe_audio` on a speech node gives free word timings. It only lines up the script that was sent, so it does **not** prove that the voice said it.
 - The same tool on a finished mix is a real check, but costs about 5.5 credits per second, almost as much as the narration. Its estimate was wrong: it said 22 and charged 355. Do not use it on whole stories.
 - `creative_execute_sandbox` has `ffmpeg` and the Python libraries above, so mixing can also be done there.
-- `creative_get_available_assets` gives download links that expire after a few hours.
+- `creative_get_available_assets` gives download links that expire after a few hours. These copies are mono. The stereo originals stay in the flow.
 
 ## Credits
 
-The plan is Creator, with about 158,100 credits left on 27 December. They reset around 27 January 2027.
+The plan is Creator. Check the balance with `account_get_usage`. They reset around 27 January 2027.
 
 - Speech costs about half a credit per character, tags included.
+- Abu Bakr's two full stories cost about 12,700 credits in one take, sounds included.
 - One take of all 11 stories and introductions in both languages needs about 120,000 credits. This assumes that the four missing translations are 14% longer than the English, like the first seven.
 - That leaves about 38,000 for retakes, roughly a third of the work.
 

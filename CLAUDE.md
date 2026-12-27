@@ -101,6 +101,7 @@ deploy/azure-setup.md          one-time Azure and GitHub setup, releases, cachin
 docs/review-guide.md           what was checked in the stories and what is still open
 docs/audio-guide.md            narrators, sounds, mixing, credits and where the recordings stand
 docs/audio-mix-example.py      the mix of the approved trial, as an example
+docs/audio-mix-story.py        mixes a full story from its script and writes its caption times
 ```
 
 Dependencies go one way: `web` uses `scenes` and `content`. Those two use nothing else here. The browser code may import **types only** from `@siyar/content/types`, plus the small `LANGS` constant. Never import `@siyar/content` itself in the browser: it reads files.
