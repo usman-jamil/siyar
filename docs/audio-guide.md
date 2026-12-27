@@ -22,7 +22,7 @@ Do not change a voice without asking.
 - One passage is finished in both languages as a trial: "Before Islam" from Asma's story.
 - All 11 Urdu translations are in `contents/ur`. Their `status` still says they await proofreading.
 - Abu Bakr is first. Both covers and both full stories are recorded and in `contents/`: the English story is 12 min 56 s, the Urdu 16 min 40 s. The owner has listened to them and approved them.
-- Umar is next. Both covers are recorded and in `contents/`: 45 s in English, 50 s in Urdu. The owner has approved them. Both story scripts are approved too, and recording them is estimated at 14,900 credits.
+- Umar is next. Both covers are recorded and in `contents/`: 45 s in English, 50 s in Urdu. The owner has approved the covers. Both full stories are recorded and in `contents/` too: the English story is 14 min 11 s, the Urdu 18 min 2 s. The owner has asked for them to be committed and will review them together with the remaining Companions.
 
 ## Before recording a story
 
