@@ -87,3 +87,9 @@ gate:
   loop: false
   lufs: -27
   node: ypJ1MFPWYleMRzOl2jHb
+sea:
+  prompt: Slow deep open sea swell against a wooden ship's hull, low creak of timber and ropes, distant and steady
+  seconds: 20
+  loop: true
+  lufs: -32
+  node: za1CovkseYETQclDpwDN

@@ -71,7 +71,8 @@ def plan(script, words_dir, lang):
 
 
 LUFS = {"palm-breeze": -34, "desert-wind": -33, "crowd": -28, "battle": -27, "market": -32, "caravan": -31,
-        "cave": -34, "footsteps": -27, "cloth-tear": -26, "sacks": -26, "rumble": -26, "pen": -31, "gate": -27}
+        "cave": -34, "footsteps": -27, "cloth-tear": -26, "sacks": -26, "rumble": -26, "pen": -31, "gate": -27,
+        "sea": -32}
 # How much a sound is lowered while the narrator speaks.
 UNDER_VOICE = {"footsteps": 0.32, "crowd": 0.56, "sacks": 0.4, "cloth-tear": 0.4, "rumble": 0.4, "battle": 0.7, "gate": 0.4}
 # Seconds a sound is heard alone before the next word.
@@ -264,7 +265,7 @@ def mix(plan, folder, out, times_out):
     print("\n".join(report))
     print("smallest distance from voice to background, dB at second:", [(round(g, 1), t) for g, t in sorted(gaps)[:6]])
     full = level(line[:, None] + bed, -16)
-    sf.write(out, full, SR, subtype="PCM_24")
+    sf.write(out, full, SR, subtype="FLOAT")
     json.dump([round(moved(glob(b)[0]), 2) for b in plan["blocks"]], open(times_out, "w"))
     print(f"length {length:.1f}s, peak {np.abs(full).max():.2f}, {len(silences)} silences checked")
 
