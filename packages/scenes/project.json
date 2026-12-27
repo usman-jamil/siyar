@@ -1,0 +1,10 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "scenes",
+  "projectType": "library",
+  "sourceRoot": "packages/scenes/src",
+  "targets": {
+    "typecheck": { "command": "tsc -p packages/scenes/tsconfig.json" },
+    "lint": { "command": "eslint packages/scenes" }
+  }
+}

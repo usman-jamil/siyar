@@ -1,0 +1,135 @@
+# Siyar
+
+Life stories of the men and women who were Companions of the Prophet ﷺ, in Urdu and English.
+
+One story each, short enough to read or hear in 10 to 20 minutes. Every story follows the same path: life before Islam, the call to Islam, life beside the Prophet ﷺ, what he said about them, and what they gave to Islam. Every claim leads to a reference.
+
+> "Siyar" is a working name. It is set in `apps/web/src/site.ts`.
+
+## Two promises
+
+1. **Only what is widely accepted.** If a famous story has a weak source, the text says so or leaves it out.
+2. **No person is ever drawn.** Pictures show places, objects, light and weather. No people, no faces, no silhouettes, no animals.
+
+## Start
+
+You need [Node.js 24](https://nodejs.org).
+
+```sh
+npm install
+npm run dev
+```
+
+Open the address it prints. Saving a file in `contents/` reloads the page.
+
+| Command             | What it does                                           |
+| ------------------- | ------------------------------------------------------ |
+| `npm run dev`       | Development server                                     |
+| `npm run build`     | Finished site in `dist/web`                            |
+| `npm run preview`   | Builds, then serves the finished site                  |
+| `npm run check`     | Everything CI runs: stories, lint, types, tests, build |
+| `npm run narration` | Plain text scripts for recording, in `dist/narration`  |
+| `npm run format`    | Formats the code                                       |
+
+## What is where
+
+```text
+contents/
+  en/<slug>.md              English story. The source of facts and references
+  ur/<slug>.md              Urdu name, tagline, introduction and translation
+  <lang>/audio/<slug>/      Recordings: intro.mp3 and story.mp3
+packages/
+  content/                  Node scripts that turn contents/ into data for the site
+  scenes/                   The cover drawings, as React SVG components
+apps/
+  web/                      The React 19 site
+docs/
+  review-guide.md           What was checked, what was left out, and what still needs checking
+```
+
+The repository is an [Nx](https://nx.dev) workspace. A build runs in this order:
+
+```text
+contents/*.md  ->  nx build content  ->  JSON  ->  nx build web  ->  dist/web (one HTML file per page)
+```
+
+If a story has a broken reference, a missing field or a link to a story that does not exist, the build stops and says which file to fix.
+
+## Correct a fact
+
+This is the most useful help you can give.
+
+1. Open the story in `contents/en/`.
+2. Find the reference mark beside the sentence, such as `[^bukhari-3661]`. Its entry is under `## References` in the same file.
+3. Change the text, the reference, or both, and open a pull request. Say which edition you used, with volume and page or hadith number.
+
+Many entries for classical works still say _Volume and page to be added at proofreading_. Filling those in is a very good first contribution.
+
+Please do not add stories from memory, from social media or from a page that names no source.
+
+## Write a story
+
+Create two files with the same name, `contents/en/<slug>.md` and `contents/ur/<slug>.md`. Copying an existing pair is the easiest start. The new story also needs a cover drawing. See [CLAUDE.md](CLAUDE.md#add-a-story) for the steps.
+
+### Fields in the English file
+
+| Field                            | Needed | Meaning                                                    |
+| -------------------------------- | ------ | ---------------------------------------------------------- |
+| `slug`                           | yes    | Same as the file name. Becomes the web address             |
+| `language`                       | yes    | `en`                                                       |
+| `order`                          | yes    | Place on the shelf                                         |
+| `published`                      | yes    | `2027-01-31`, or `null`. The five newest are in the banner |
+| `banner_priority`                | no     | Decides the banner when dates are equal. 1 comes first     |
+| `category`                       | yes    | `sahabi` or `sahabia`                                      |
+| `name.short`, `name.full`        | yes    | Title, and full name                                       |
+| `tagline`                        | yes    | One line under the title                                   |
+| `intro`                          | yes    | The spoken introduction, one breath per line               |
+| `tribe`, `clan`                  | tribe  | Facts beside the story                                     |
+| `born`, `accepted_islam`, `died` | yes    | Each has `when`. `born` and `died` also have `where`       |
+| `key_events`                     | yes    | Timeline, a list of `{year, event}`                        |
+
+The other fields (`status`, `praise_by_the_prophet`, `quran_links`, `illustration_notes`, `review_notes` and so on) are for editors. The site does not show them, but anyone can read them here.
+
+### Text
+
+Use `##` and `###` headings, paragraphs, `*italics*`, links and reference marks. Link to another story by its file name: `[Umar](umar-ibn-al-khattab.md)`. HTML is not allowed.
+
+## Translate into Urdu
+
+Write the translation below the comment in `contents/ur/<slug>.md`. Until there is text, the Urdu page shows the English story with a notice.
+
+- Keep every reference mark. The list itself comes from the English file.
+- Take Quran and hadith lines from an established Urdu translation.
+- To translate the facts and the timeline as well, copy `tribe`, `clan`, `born`, `accepted_islam`, `died` and `key_events` into the Urdu file and translate their values.
+
+## Add recordings
+
+1. Run `npm run narration`. Each story gets `<slug>.intro.txt` and `<slug>.story.txt`, with no reference marks and with ﷺ written in full.
+2. Record them. The site uses one male voice, and no music.
+3. Save them as `contents/<lang>/audio/<slug>/intro.mp3` and `story.mp3`. OGG and WAV also work.
+
+Nothing else is needed. Until a recording exists, the site reads with the browser's own voice. Many devices have no Urdu voice, and there the captions simply play in silence.
+
+## Put it online
+
+Pushing a tag named `prod-*` publishes the site to Azure. See [deploy/azure-setup.md](deploy/azure-setup.md).
+
+`dist/web` is a plain static site with no server. Any static host works if it:
+
+- serves `index.html` for folder addresses such as `/stories/al-khansa/`
+- serves `404.html` for addresses that do not exist, not the home page
+- may cache `/assets/` for a year, since those file names change with their contents. HTML should not be cached for long
+
+Set the public address when building. It is used for search engines and link previews:
+
+```sh
+VITE_SITE_URL=https://siyar.logfn.io npm run build
+```
+
+## Privacy
+
+No sign-in, cookies, tracking or requests to other sites. Fonts are served with the site.
+
+## Licence
+
+Not chosen yet. The code and the stories may need different licences, so please ask before reusing either.

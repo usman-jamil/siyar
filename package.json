@@ -1,0 +1,40 @@
+{
+  "name": "siyar",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Life stories of the Companions of the Prophet, in Urdu and English.",
+  "type": "module",
+  "engines": {
+    "node": ">=24 <25"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "nx dev web",
+    "build": "nx build web",
+    "preview": "nx preview web",
+    "check": "nx run-many -t validate lint typecheck test build",
+    "content": "nx build content",
+    "narration": "nx narration content",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^24.19.5",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.1",
+    "nx": "^24.2.1",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0",
+    "typescript-eslint": "^8.77.0"
+  },
+  "overrides": {
+    "nx": {
+      "minimatch": "^11.0.10"
+    }
+  }
+}

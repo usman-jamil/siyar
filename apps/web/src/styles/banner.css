@@ -1,0 +1,73 @@
+.banner {
+  position: relative;
+}
+.banner-track {
+  position: relative;
+  display: flex;
+  height: min(82vh, 780px);
+  min-height: 560px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.banner-slide {
+  flex: 0 0 100%;
+  scroll-snap-align: start;
+}
+.banner-slide .cover-text {
+  bottom: 92px;
+}
+.banner-controls {
+  position: absolute;
+  z-index: 3;
+  inset-inline: 0;
+  bottom: 26px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.banner-controls button {
+  height: 44px;
+  padding: 0 3px;
+  border: 0;
+  background: none;
+}
+.banner-dot {
+  width: 52px;
+}
+.banner-dot i {
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #f7ecdb59;
+}
+.banner-dot i::after {
+  content: '';
+  display: block;
+  width: 0;
+  height: 100%;
+  background: var(--ink);
+}
+.banner-dot[aria-current] i::after {
+  width: 100%;
+}
+.running .banner-dot[aria-current] i::after {
+  animation: banner-fill 5s linear;
+}
+@keyframes banner-fill {
+  from {
+    width: 0;
+  }
+}
+.banner-pause {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  margin-inline-start: 6px;
+}
+.banner-pause svg {
+  width: 16px;
+  height: 16px;
+  fill: var(--ink);
+}

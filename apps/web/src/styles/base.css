@@ -1,0 +1,235 @@
+:root {
+  color-scheme: dark;
+  --bg: #15100e;
+  --panel: #241a16;
+  --ink: #f7ecdb;
+  --soft: #cdbba6;
+  --tile: #38c3b0;
+  --on-ink: #1b120e;
+  --latin: 'Source Sans 3', system-ui, sans-serif;
+  --display: 'Reem Kufi', 'Source Sans 3', system-ui, sans-serif;
+  --urdu: 'Noto Nastaliq Urdu', 'Source Sans 3', serif;
+}
+* {
+  box-sizing: border-box;
+  min-width: 0;
+}
+html {
+  scroll-behavior: smooth;
+}
+html,
+body {
+  margin: 0;
+  background: var(--bg);
+}
+body {
+  color: var(--ink);
+  font-size: 17px;
+  overflow-x: clip;
+}
+
+/* Nastaliq hangs far above and below its line, so Urdu always needs more height than English. */
+[lang='ur'] {
+  font-family: var(--urdu);
+  line-height: 2.15;
+}
+[lang='en'] {
+  font-family: var(--latin);
+  line-height: 1.6;
+}
+h1,
+h2,
+h3 {
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 700;
+  line-height: 1.1;
+  text-wrap: balance;
+}
+[lang='ur'] :is(h1, h2, h3):not([lang='en'] *) {
+  font-family: var(--urdu);
+  line-height: 1.95;
+}
+
+a {
+  color: var(--tile);
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--tile);
+  outline-offset: 3px;
+}
+.pad {
+  padding-inline: max(4vw, 16px);
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 22px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-weight: 600;
+  line-height: 1.5;
+  text-decoration: none;
+}
+.button.quiet {
+  background: #15100ecc;
+  color: var(--ink);
+}
+.button svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+.round-button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.round-button:hover {
+  background: var(--tile);
+}
+.round-button svg {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.site-header {
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 14px;
+  background: linear-gradient(#15100ecc, #15100e00);
+}
+.brand {
+  color: var(--ink);
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.7;
+  text-decoration: none;
+}
+[lang='en'] .brand {
+  font-family: var(--display);
+}
+.languages {
+  display: flex;
+  padding: 4px;
+  border-radius: 6px;
+  background: #15100ecc;
+}
+.languages a {
+  display: grid;
+  place-items: center;
+  min-width: 76px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 4px;
+  color: var(--ink);
+  line-height: 1.6;
+  text-decoration: none;
+}
+.languages [aria-current] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+/* A full-width picture with a title on its quiet side. Used by the banner and by story pages. */
+.cover {
+  position: relative;
+  overflow: hidden;
+}
+.cover > .scene {
+  position: absolute;
+  inset: 0;
+}
+.cover::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, var(--bg), #15100e00 34%), linear-gradient(to right, #15100ed9, #15100e00 62%);
+}
+[dir='rtl'] .cover::after {
+  background:
+    linear-gradient(to top, var(--bg), #15100e00 34%), linear-gradient(to left, #15100ed9, #15100e00 62%);
+}
+.cover-text {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  bottom: 30px;
+}
+.cover-text :is(h1, h2) {
+  max-width: 13ch;
+  font-size: clamp(38px, 5.4vw, 72px);
+}
+[lang='ur'] .cover-text :is(h1, h2) {
+  font-size: clamp(32px, 4.4vw, 58px);
+}
+.cover-text p {
+  max-width: 32ch;
+  margin: 10px 0 20px;
+  font-size: clamp(18px, 1.7vw, 22px);
+}
+
+.message {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 24px;
+  min-height: 70vh;
+  margin: 0;
+}
+.site-footer {
+  padding-block: 34px 44px;
+  color: var(--soft);
+  font-size: 16px;
+}
+.site-footer p {
+  max-width: 70ch;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

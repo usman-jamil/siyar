@@ -1,0 +1,222 @@
+# CLAUDE.md
+
+Guidance for Claude Code in this repository. The README explains the project to people. This file covers how to work on it.
+
+## What this is
+
+A static website of life stories of the Companions of the Prophet ﷺ, in Urdu (default) and English. It is written for young readers and to be listened to. Netflix-like home page: a rotating banner of the five newest stories, then every story as a tile. Each story has a spoken introduction, a full read-aloud, and its own references.
+
+- React 19, TypeScript, Vite, React Router
+- Nx workspace with npm workspaces
+- Node 24, which runs the `.ts` scripts directly
+- No backend, accounts, cookies, analytics or requests to other sites
+
+## Rules that are never broken
+
+These matter more than any technical choice. If a task conflicts with one, stop and ask.
+
+1. **Never draw a person.** No faces, bodies, hands, silhouettes, shadows, covered figures or figures seen from behind, for anyone. This covers covers, icons, videos, social images and loading states. Show places, objects, light and weather.
+2. **Only widely accepted content.** Never add a fact, quotation, date, number or hadith from your own memory. A new claim needs a source that you have opened in this session or that the owner gave you. If you cannot check it, leave it out and say so.
+3. **Never invent or guess a reference.** That includes hadith numbers, gradings, volumes, pages and URLs. "Volume and page to be added at proofreading" is honest. A guessed page is not.
+4. **Do not strengthen a hedge.** Phrases such as "it is reported" and "the historians say" were chosen because of the source. Do not turn them into plain facts while editing for style.
+5. **Do not soften or remove what is sensitive without being asked.** The owner has decided to keep Khalid and the Banu Jadhimah in the text. In Ali's story, wording on succession and on "mawla" stays neutral between Sunni and Shia readers.
+6. **Do not write Urdu translations of the Quran or hadith yourself.** The owner supplies the Urdu. You may fix markup and reference marks in it.
+7. **Respect in wording.** Write ﷺ after the Prophet's name or title. In Urdu use respectful plural forms (وہ آئے، انہوں نے) and رضی اللہ عنہ / عنہا after full names.
+
+### Defaults until the owner decides
+
+The owner has not ruled on these two. Follow them for now, and do not change them without asking.
+
+- **No animals** in the drawings, as many scholars treat them like people.
+- **No music or instruments**, in recordings or generated sound. Natural background sounds in recordings are approved: see `docs/audio-guide.md`. On the site itself, the wind in `audio/wind.ts` is the only generated sound.
+
+## Commands
+
+Use the Nx targets. They run what they depend on first.
+
+```sh
+npm install
+npm run dev                  # nx dev web. Converts contents/ first and again on every change
+npm run check                # validate, lint, typecheck, test, build. Run before saying a task is done
+npm run build                # dist/web
+npm run preview              # builds, then serves dist/web
+
+npx nx validate content      # check stories only. Fast. Run after every edit in contents/
+npx nx test content          # tests for the content scripts
+npx nx build content         # contents/ -> packages/content/dist
+npx nx narration content     # recording scripts -> dist/narration
+npx nx typecheck web
+npx nx lint scenes
+npx nx build-standalone web  # bundle that works from any folder, used for previews
+npx nx graph                 # project graph
+
+node --test --test-name-pattern="banner" "packages/content/test/**/*.test.ts"   # one test
+```
+
+If a result looks out of date, add `--skip-nx-cache`. If that changes the result, an `inputs` list in `project.json` or `nx.json` is missing something. Fix the list.
+
+## Layout
+
+```text
+contents/en/<slug>.md          source of facts, references, order and banner
+contents/ur/<slug>.md          Urdu name, tagline, intro, and the translation when it exists
+contents/<lang>/audio/<slug>/  intro.mp3, story.mp3 (optional; ogg and wav also work)
+
+packages/content/              project "content". Runs in Node only
+  src/types.ts                 the contract between the scripts and the site. Start here
+  src/markdown.ts              Markdown -> Block[] and Inline[]
+  src/load.ts                  reads, checks and combines both languages
+  src/build.ts                 writes packages/content/dist, copies audio
+  src/narration.ts             text for recording
+  src/cli.ts                   build | validate | narration
+  dist/                        generated. Never edit, never commit
+
+packages/scenes/               project "scenes". Cover drawings
+  src/index.tsx                <Scene slug>, and the map from slug to drawing
+  src/primitives.tsx           Sky, Ridge, Dunes, Palm, Tent, Jar, Sword, Ship ...
+  src/gradients.tsx            useLinearGradient, useGlow
+  src/helpers.tsx              random(seed), repeat, each, round
+  src/scenes/<slug>.tsx        one drawing per story
+  src/scenes.css               mirroring for Urdu, and all movement
+
+apps/web/                      project "web"
+  src/app.tsx                  routes, language, page errors
+  src/entry-client.tsx         browser entry and CSS imports
+  src/entry-server.tsx         renders one page to HTML at build time
+  scripts/prerender.ts         writes every page, 404.html, sitemap.xml, robots.txt
+  src/content.ts               the only file that knows where the generated JSON is
+  src/routes.ts                every path. Never write a path by hand elsewhere
+  src/i18n.ts                  all interface text, in both languages
+  src/site.ts                  site name and address
+  src/audio/                   narrate.ts (recording or browser voice), wind.ts
+  src/components/, src/pages/, src/styles/
+
+deploy/azure-setup.md          one-time Azure and GitHub setup, releases, caching
+.github/workflows/ci.yml       checks on pull requests and main
+.github/workflows/deploy-site.yml  publishes to $web/siyar/ on a prod-* tag. Shared container: never write outside siyar/
+
+docs/review-guide.md           what was checked in the stories and what is still open
+docs/audio-guide.md            narrators, sounds, mixing, credits and where the recordings stand
+docs/audio-mix-example.py      the mix of the approved trial, as an example
+```
+
+Dependencies go one way: `web` uses `scenes` and `content`. Those two use nothing else here. The browser code may import **types only** from `@siyar/content/types`, plus the small `LANGS` constant. Never import `@siyar/content` itself in the browser: it reads files.
+
+## How a story reaches the page
+
+1. `load.ts` reads both language folders and collects every problem before failing, so one run shows them all.
+2. `markdown.ts` turns the text into data (`Block[]`), never into an HTML string. `rich-text.tsx` draws it. Do not use `dangerouslySetInnerHTML`. To support new Markdown, add a node to `Inline` or `Block` in `types.ts`, then handle it in `markdown.ts` and `rich-text.tsx`.
+3. The build writes `catalogue/<lang>.json` for the home page and one `stories/<lang>/<slug>.json` per story, loaded only when the story is opened.
+4. `vite build` makes the browser bundle. `vite build --ssr` makes a renderer. `prerender.ts` uses the renderer to write one HTML file per page. The browser then takes over with `hydrateRoot`.
+
+### Rules of the content scripts
+
+- English is the source. An Urdu file must have an English file, and every English file needs an Urdu file with at least a name, tagline and intro.
+- An Urdu file with no paragraph shows the English body and a notice (`bodyLang` is `en`).
+- Markdown only sees `[^id]` as a reference when the same file defines it. The Urdu file does not repeat the list, so `parseBody` adds the English list to the end. Keep that when changing the parser.
+- References are numbered by first use in the text, not by their order in the list.
+- An Urdu file shows its own facts only when it has both `tribe` and `key_events`. Otherwise the English facts are shown, marked with `lang="en"`.
+- The banner takes the five newest by `published`. Equal dates fall back to `banner_priority`, then `order`.
+- Editor fields such as `review_notes` must never reach the JSON.
+- These files run in Node without a build. Only erasable TypeScript works: no `enum`, no `namespace`, no constructor parameter properties. Imports end in `.ts`.
+
+## Common tasks
+
+### Edit a story
+
+1. Change `contents/en/<slug>.md`. Keep each reference mark beside the fact it supports.
+2. If the Urdu translation exists, tell the owner which paragraph changed. Do not translate it yourself.
+3. Run `npx nx validate content`.
+4. In your summary, list every factual change with its source, so that it can be proofread.
+
+### Add a story
+
+1. Copy an existing pair in `contents/en` and `contents/ur`. File name, `slug` and web address are the same: lower case with hyphens.
+2. Follow the section order: Before Islam, The call to Islam, Beside the Prophet ﷺ, What the Prophet ﷺ said, What he or she gave to Islam. Aim for 1,300 to 2,200 words, which is 10 to 17 minutes.
+3. Write for the ear: short sentences, plain words, no brackets, no abbreviations a voice would stumble on.
+4. Write `intro` as 7 to 10 lines, about 40 seconds. The second to last line is the name, and the last is the closing line.
+5. Record doubts, omissions and weak reports in `review_notes`.
+6. Draw the cover: add `packages/scenes/src/scenes/<slug>.tsx` and register it in `src/index.tsx`. Without it the tile is empty.
+7. Run `npm run check`, then look at the home page and the story page in both languages.
+
+### Draw or change a cover
+
+- The box is 1600 x 900. Put the subject on the right, around x = 1180, and keep the left third quiet, because the title sits there. In Urdu the whole drawing is mirrored by CSS, so never put lettering in it.
+- Phones show only the right part. Check at 390 px wide.
+- Use the primitives first. Add a new one to `primitives.tsx` only if two scenes need it. Otherwise keep it in the scene's own file.
+- Use `random(seed)`, never `Math.random()`. The drawing must be the same at build time and in the browser.
+- Gradient ids come from the hooks in `gradients.tsx`. The same scene is on the page several times, so fixed ids would clash.
+- Movement: give a group the class `drift`, `sway`, `flick`, `bob`, `wave`, `pulse`, `tide`, `tide2` or `dust`. It runs only inside an element with the class `live`, in 5-second loops. A CSS animation replaces the `transform` attribute, so put the class on an inner `<g>` when the outer one has a `transform`.
+- Check the period. The Companions lived in the late 6th and 7th centuries. The Dome of the Rock, minarets and curved Ottoman swords came later.
+
+### Change interface text
+
+Edit both languages in `src/i18n.ts`. The type of `en` is taken from `ur`, so a missing key is a type error.
+
+### Add a page or route
+
+Add the path to `routes.ts`, the route to `app.tsx` for both languages, and the address to `pages` in `entry-server.tsx`. A page that is not in `pages` is not written to `dist/web`.
+
+### Add a recording
+
+Read `docs/audio-guide.md` first. The owner has chosen the narrators, the sounds and the script format, and each recording costs credits.
+
+Put the file in `contents/<lang>/audio/<slug>/`. The build finds it. No code changes.
+
+## React and TypeScript conventions
+
+- React 19 only. Use `use()` for promises and context, `<Context value>` without `.Provider`, `ref` as a normal prop, `useEffectEvent` for the newest values inside effects, and `<title>` or `<meta>` straight in the page component. No `forwardRef`, no react-helmet.
+- A promise given to `use()` must be the same on every render. Get stories through `loadStory`, which remembers them.
+- The first render in the browser must match the prerendered HTML. No `window`, `Date`, `Math.random()` or storage while rendering. For browser facts use `useSyncExternalStore` with a server value, as in `use-media.ts`.
+- Do not use an effect to copy props into state, or for something a click handler can do.
+- Named exports. File names in kebab-case. Imports include the extension.
+- Strict TypeScript with `noUncheckedIndexedAccess`. No `any`, and no `!` outside tests.
+- Comments say why, not what.
+- Prettier does the formatting. It leaves `contents/` and `docs/` alone on purpose.
+- Ask before adding a dependency. The site has very few, and nothing may load from another domain.
+
+## Styling
+
+- Plain CSS, one file per area in `src/styles`, imported in `entry-client.tsx`. Colours are variables in `base.css`. There is one dark look and no theme switch.
+- Everything works in both directions. Use logical properties (`margin-inline-start`, `inset-inline`), never `left` and `right`, unless it is about the picture itself.
+- Urdu is set in Noto Nastaliq Urdu, which needs a line height of about 2. Set line height for both languages when adding text. Check that nothing is cut off above or below.
+- Set `lang` and `dir` on any element whose language differs from the page.
+- Touch targets are at least 44 px. Focus must be visible. `prefers-reduced-motion` stops all movement and the banner.
+
+## Audio
+
+- `narrate()` plays the recording if there is one. If it is missing or fails, the browser voice reads the lines. If there is no voice, captions move on by themselves. All three must keep working.
+- Sound must start from a click, or browsers block it.
+- Only one voice at a time. Playing an introduction stops the story.
+- Captions are matched to a recording by word count. That is an estimate. Real timings would need a caption file, which does not exist yet.
+
+## Easy to get wrong
+
+- The banner time is in two places: `SLIDE_MS` in `banner.tsx` and `banner-fill` in `banner.css`.
+- In right-to-left pages `scrollLeft` is negative. The banner compares it with `offsetLeft`, which is negative too. Keep `position: relative` on the track.
+- `StrictMode` runs effects twice in development. Anything that starts sound must stop it in the cleanup.
+- TypeScript stays on 6.x until Nx and typescript-eslint support 7. Check their peer ranges before upgrading.
+- `vite preview` answers unknown addresses with the home page. A real host must serve `404.html`.
+- `overrides` in `package.json` lifts `minimatch` inside Nx because of a security notice. Remove it when Nx updates.
+
+## Before you say it is done
+
+1. `npm run check` passes.
+2. You looked at the page in Urdu and in English, wide and at 390 px, if anything visible changed.
+3. No person or animal appears in any new drawing.
+4. Every new fact has a reference that you opened.
+5. Your summary says what you did not check.
+
+Do not commit, push or deploy unless the owner asks.
+
+## Still open
+
+Ask the owner. Do not decide these alone.
+
+- The final name and subdomain. "Siyar" and `siyar.logfn.io` are placeholders.
+- Whether animals may be drawn, and whether introductions may have music.
+- The licence for the code and for the stories.
+- Publication dates. All stories have `published: null`, so the banner uses `banner_priority`.
+- Five-second cover videos. The covers already move, so a separate video may not be needed.
+- A picture for link previews. It must be PNG or JPEG, and must follow rule 1.
+- A section for peer-reviewed articles.

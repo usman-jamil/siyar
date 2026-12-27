@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "analytics": false,
+  "neverConnectToCloud": true,
+  "defaultBase": "main",
+  "namedInputs": {
+    "sharedGlobals": [
+      "{workspaceRoot}/package.json",
+      "{workspaceRoot}/package-lock.json",
+      "{workspaceRoot}/tsconfig.base.json",
+      { "runtime": "node --version" }
+    ],
+    "default": ["{projectRoot}/**/*", "!{projectRoot}/dist/**/*", "sharedGlobals"],
+    "contents": ["{workspaceRoot}/contents/**/*"]
+  },
+  "targetDefaults": {
+    "lint": { "cache": true, "inputs": ["default", "{workspaceRoot}/eslint.config.js"] },
+    "typecheck": { "cache": true, "inputs": ["default", "^default"] },
+    "test": { "cache": true, "inputs": ["default", "contents"] }
+  }
+}

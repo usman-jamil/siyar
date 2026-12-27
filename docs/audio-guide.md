@@ -1,0 +1,147 @@
+# Audio guide
+
+How the narration is made, what the owner has decided, and where the work stands. Last updated 27 December 2026.
+
+## Decided by the owner
+
+| | Voice | ElevenLabs voice ID |
+|---|---|---|
+| Urdu | Amjid ch - Urdu Documentary Narrator pak | `vH5LP38dcYJ3CIbC2rKX` |
+| English | Warm, Grounded Storyteller (Narration / Commercial Voice) | `MFZUKuGQUsGJPQjTS4wC` |
+
+- Model for both: `eleven_v4`, with the voice's default settings.
+- Background sounds stay. They keep the listener engaged.
+- Approved: palm breeze, desert wind, distant battle, crowd murmur, and the two silences.
+- Rejected: the water sound. It was distracting and had no reason to be there.
+- Tried and not chosen: Nawaz (Urdu), Talha (English).
+
+Do not change a voice without asking.
+
+## Where the work stands
+
+- One passage is finished in both languages as a trial: "Before Islam" from Asma's story.
+- No full story or introduction has been recorded.
+- 7 of the 11 Urdu translations were in `contents/ur` on 27 December. All 7 passed `npx nx validate content`. They still needed proofreading.
+- Missing then: `umar-ibn-al-khattab`, `uthman-ibn-affan`, `umm-haram-bint-milhan`, `umm-sulaym-bint-milhan`.
+
+## Before recording a story
+
+1. The text is proofread and its Quran and hadith lines are final. Any later edit means recording that section again.
+2. `npx nx validate content` passes.
+3. `npx nx narration content` writes the plain text to `dist/narration/<lang>/<slug>.intro.txt` and `<slug>.story.txt`. Reference marks are already removed and ﷺ is written out.
+4. The owner has approved the marked-up script and the credit cost.
+
+Start with one whole story, such as Al-Khansa. Let the owner hear it before doing the rest.
+
+## Marking up a script
+
+Use two kinds of marks:
+
+- `[tag]` is a direction to the voice and stays in the text sent to ElevenLabs.
+- `{{SOUND ...}}` on its own line is a background sound. Remove it before sending. The sound is made separately and mixed in.
+
+Rules:
+
+- Never change, add or drop a word. Only tags may be added.
+- Tags in use: `[pause]`, `[long pause]`, `[warmly]`, `[serious]`, `[softly]`, `[calm]`, `[confident]`, `[slowly]`. A tone lasts until the next one.
+- Never use `[laughs]`, `[crying]`, `[gasps]` or similar. They add emotions that the sources do not report.
+- Quran and hadith lines get a pause before and after, no tone tag, and no loud sound under them.
+- No AI voice recites the Quran in Arabic.
+- Use a sound only if it belongs to what is being said. No screams, crying, music, or voice that could be taken for a Companion.
+- Use silence after a heavy moment.
+
+### The approved trial, as an example
+
+```text
+{{SOUND breeze starts}}
+Before Islam.
+[long pause]
+[warmly] Asma was born in Yathrib, the oasis that would become Madinah.
+[pause] She belonged to the tribe of Aws and to its noblest clan, Banu Abd al-Ashhal. Her father was Yazid ibn al-Sakan. Both he and her sister Hawwa would become Companions as well. [pause] No one wrote down the year of her birth.
+{{SOUND breeze fades out, desert wind starts}}
+[long pause]
+[serious] She grew up in a town worn out by war. Aws and Khazraj had been fighting one another for generations.
+{{SOUND battle starts}}
+Only a few years before the Hijrah they fought the bloodiest of their battles, at Bu'ath, where many leaders on both sides were killed.
+{{SOUND wind and battle stop, two seconds of silence}}
+[long pause]
+[softly] A girl in those days learned early what it is to lose people.
+[long pause]
+{{SOUND crowd starts}}
+[calm] It was also a society in which a woman's voice often went unheard.
+{{SOUND crowd cuts to silence}}
+[pause]
+[confident] Asma would turn out to have a voice that nobody could ignore.
+{{SOUND breeze returns and fades out}}
+```
+
+## Sounds already made
+
+They are in the ElevenLabs flow "Siyar trial - Asma, before Islam (Urdu)", flow ID `gS16IBZ2YerdKKAaoc44`. Reuse them so that the stories sound like one series. Make a new sound only when a story needs one, such as the sea for Umm Haram.
+
+| Sound | Node ID | Length | Level in the mix |
+|---|---|---|---|
+| Palm breeze | `cRDjur47fCqBBMbVZ0Zk` | 30 s, loops | -34 LUFS |
+| Desert wind | `7U2bNQEVW7QysymgeEsL` | 20 s, loops | -33 LUFS |
+| Distant battle | `1GxJC0VXtUDJhA4mnAww` | 10 s | -27 LUFS |
+| Crowd murmur | `gsz8VBrqeBB6OFAHsM5U` | 8 s | -28 LUFS |
+
+New sounds: `eleven_text_to_sound_v3`, one clear sound per prompt, no words about pictures. They cost a few credits each.
+
+## Mixing
+
+`docs/audio-mix-example.py` is the script that made the approved Urdu trial. It is an example, not a finished tool: its times belong to that one passage. It needs `ffmpeg`, `numpy` and `pyloudnorm`.
+
+- Voice at -17 LUFS before mixing, finished file at -16 LUFS.
+- 2.5 seconds of breeze before the first word, and 4.5 seconds after the last.
+- The voice is cut only in the middle of its own silences, to lengthen a pause.
+- The battle starts just before its sentence. The crowd starts 1.3 seconds before its sentence and stops at once when it ends.
+- After the battle, wait about two seconds in full silence.
+
+A full story needs the same steps for each section, joined at the end. Turn the example into a proper script before recording the full stories, so that each story is described by data and not by edited code.
+
+## Working with the ElevenLabs connector
+
+- `creative_generate_speech` makes **two takes by default**. Pass `generations_count: 1`, or everything costs double.
+- Never call it again to retry. It charges again. Wait about 40 seconds and check.
+- Record one section (`##` heading) at a time. A mistake then costs one section, not a story.
+- `creative_transcribe_audio` on a speech node gives free word timings. It only lines up the script that was sent, so it does **not** prove that the voice said it.
+- The same tool on a finished mix is a real check, but costs about 5.5 credits per second, almost as much as the narration. Its estimate was wrong: it said 22 and charged 355. Do not use it on whole stories.
+- `creative_execute_sandbox` has `ffmpeg` and the Python libraries above, so mixing can also be done there.
+- `creative_get_available_assets` gives download links that expire after a few hours.
+
+## Credits
+
+The plan is Creator, with about 158,100 credits left on 27 December. They reset around 27 January 2027.
+
+- Speech costs about half a credit per character, tags included.
+- One take of all 11 stories and introductions in both languages needs about 120,000 credits. This assumes that the four missing translations are 14% longer than the English, like the first seven.
+- That leaves about 38,000 for retakes, roughly a third of the work.
+
+Check the balance before each story, and tell the owner the cost first.
+
+## Listening
+
+A person listens to every minute against the text. The assistant cannot hear audio. Pay most attention to names, and to Quran and hadith lines.
+
+If a name is wrong, keep the voice and fix the name: on `eleven_v4`, write its IPA between slashes in the script. Keep a list of fixes here and reuse it in every story.
+
+| Name | Status |
+|---|---|
+| al-Sakan, al-Ashhal, Bu'ath, Aws, Khazraj, Hawwa | Owner approved the trials as they are |
+
+## Files
+
+```text
+contents/<lang>/audio/<slug>/intro.mp3
+contents/<lang>/audio/<slug>/story.mp3
+```
+
+- The build finds them. No code changes.
+- Plan for about five hours of audio, or roughly 220 MB at 96 kbps. Set up Git LFS before adding the first file.
+- Publish only audio made on a paid plan.
+
+## Still open
+
+- Whether introductions may have music.
+- Real caption timings. The free word timings could be saved beside each recording, so that the site highlights each paragraph exactly. The site has no support for this yet.

@@ -1,0 +1,128 @@
+.story-cover {
+  height: min(68vh, 600px);
+  min-height: 420px;
+}
+.story-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  gap: 56px;
+  max-width: 1140px;
+  margin: auto;
+  padding-block: 26px 20px;
+}
+.story-text {
+  font-size: 19px;
+}
+.story-text[lang='en'] {
+  line-height: 1.72;
+}
+.story-text p {
+  max-width: 66ch;
+  margin: 0 0 1.05em;
+  border-radius: 4px;
+}
+.story-text h2 {
+  margin: 1.5em 0 0.6em;
+  font-size: 32px;
+}
+.story-text h3 {
+  margin: 1.4em 0 0.5em;
+  font-size: 24px;
+}
+.story-text .reading {
+  background: #38c3b026;
+  box-shadow: 0 0 0 10px #38c3b026;
+}
+.story-text .story-notice {
+  max-width: none;
+  margin-bottom: 22px;
+  padding: 12px 18px;
+  border-radius: 6px;
+  background: var(--panel);
+}
+.reference-mark {
+  display: inline-block;
+  padding: 0 4px;
+  font-family: var(--latin);
+  font-size: 13px;
+  text-decoration: none;
+}
+.story-side dl {
+  margin: 0 0 26px;
+}
+.story-side dt {
+  color: var(--tile);
+  font-weight: 600;
+}
+.story-side dd {
+  margin: 0 0 12px;
+}
+.story-timeline h2 {
+  margin-bottom: 12px;
+  font-size: 22px;
+}
+.story-timeline ol {
+  margin: 0;
+  padding: 0;
+  border-inline-start: 2px solid #5b463a;
+  list-style: none;
+}
+.story-timeline li {
+  padding: 0 0 14px;
+  padding-inline-start: 16px;
+  font-size: 16px;
+}
+.story-timeline [lang='en'] li,
+.story-timeline [lang='en'] {
+  line-height: 1.4;
+}
+.story-timeline b {
+  display: block;
+  color: var(--soft);
+  font-weight: 600;
+}
+.references {
+  background: var(--panel);
+}
+.references > div {
+  max-width: 1140px;
+  margin: auto;
+  padding-block: 34px;
+}
+.references h2 {
+  margin-bottom: 8px;
+  font-size: 32px;
+}
+.references ol {
+  margin: 14px 0 0;
+  padding-inline-start: 32px;
+}
+.references li {
+  margin-bottom: 10px;
+  scroll-margin: 40vh;
+  font-size: 16px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.references li:target {
+  color: var(--tile);
+}
+@media (max-width: 860px) {
+  .story-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+  .story-side {
+    order: -1;
+  }
+  .story-side dl {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 18px;
+    margin: 0;
+    font-size: 16px;
+  }
+  .story-timeline {
+    display: none;
+  }
+}

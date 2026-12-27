@@ -1,0 +1,108 @@
+/* Covers are drawn with the subject on the right. In Urdu the title sits on the right, so the cover is mirrored. */
+.scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+[dir='rtl'] .scene {
+  transform: scaleX(-1);
+}
+
+/* Movement runs in 5-second loops, and only inside an element with the class "live". */
+.sway,
+.flick,
+.bob {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+}
+.wave {
+  transform-box: fill-box;
+  transform-origin: 0 50%;
+}
+.live .drift {
+  animation: scene-drift 5s ease-in-out infinite alternate;
+}
+.live .sway {
+  animation: scene-sway 2.5s ease-in-out infinite alternate;
+}
+.live .flick {
+  animation: scene-flick 0.42s ease-in-out infinite alternate;
+}
+.live .bob {
+  animation: scene-bob 2.5s ease-in-out infinite alternate;
+}
+.live .wave {
+  animation: scene-wave 1.25s ease-in-out infinite alternate;
+}
+.live .pulse {
+  animation: scene-pulse 2.5s ease-in-out infinite alternate;
+}
+.live .tide {
+  animation: scene-tide 5s linear infinite;
+}
+.live .tide2 {
+  animation: scene-tide 5s linear infinite reverse;
+}
+.live .dust {
+  animation: scene-dust 5s linear infinite alternate;
+}
+@keyframes scene-drift {
+  to {
+    transform: translateX(46px);
+  }
+}
+@keyframes scene-sway {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(2.2deg);
+  }
+}
+@keyframes scene-flick {
+  from {
+    transform: scale(1, 0.93);
+  }
+  to {
+    transform: scale(0.92, 1.1);
+  }
+}
+@keyframes scene-bob {
+  from {
+    transform: translateY(-5px) rotate(-1.4deg);
+  }
+  to {
+    transform: translateY(8px) rotate(1.6deg);
+  }
+}
+@keyframes scene-wave {
+  from {
+    transform: skewY(-1.6deg);
+  }
+  to {
+    transform: skewY(2.4deg) scaleX(0.95);
+  }
+}
+@keyframes scene-pulse {
+  from {
+    opacity: 0.72;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes scene-tide {
+  to {
+    transform: translateX(60px);
+  }
+}
+@keyframes scene-dust {
+  to {
+    transform: translate(-60px, -24px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene * {
+    animation: none !important;
+  }
+}

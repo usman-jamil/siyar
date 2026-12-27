@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Build output, including packages/content/dist and dist/narration
+dist/
+*.tsbuildinfo
+coverage/
+
+# Tool caches
+.nx/
+.vite/
+.eslintcache
+vite.config.ts.timestamp-*
+
+# Logs
+*.log
+
+# Secrets and local settings
+.env*
+!.env.example
+.claude/settings.local.json
+
+# Editors and systems
+.idea/
+.vscode/
+.DS_Store
+
+# Scratch files from deploy/azure-setup.md. They hold Azure resource IDs
+/condition.txt
+/purge-role.json

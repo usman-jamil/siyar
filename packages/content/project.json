@@ -1,0 +1,31 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "content",
+  "projectType": "library",
+  "sourceRoot": "packages/content/src",
+  "targets": {
+    "build": {
+      "command": "node packages/content/src/cli.ts build",
+      "cache": true,
+      "inputs": ["default", "contents"],
+      "outputs": ["{projectRoot}/dist"],
+      "metadata": { "description": "Convert contents/ into the JSON the site reads" }
+    },
+    "validate": {
+      "command": "node packages/content/src/cli.ts validate",
+      "cache": true,
+      "inputs": ["default", "contents"],
+      "metadata": { "description": "Check every story without writing anything" }
+    },
+    "narration": {
+      "command": "node packages/content/src/cli.ts narration",
+      "cache": true,
+      "inputs": ["default", "contents"],
+      "outputs": ["{workspaceRoot}/dist/narration"],
+      "metadata": { "description": "Write plain text scripts for recording or text to speech" }
+    },
+    "test": { "command": "node --test \"packages/content/test/**/*.test.ts\"" },
+    "typecheck": { "command": "tsc -p packages/content/tsconfig.json" },
+    "lint": { "command": "eslint packages/content" }
+  }
+}

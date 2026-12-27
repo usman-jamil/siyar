@@ -1,0 +1,144 @@
+# Checks and builds the site, and publishes it to the siyar/ folder of an Azure
+# Storage static website behind Azure Front Door, when a tag named prod-* is
+# pushed. Pull requests and pushes to main are checked by ci.yml.
+# Setup: deploy/azure-setup.md
+#
+# This repository is public, and so are its workflow logs. Every Azure name and ID
+# is therefore a secret of the "production" environment (secrets are masked in
+# logs), and nothing here names an Azure resource.
+name: Deploy site
+
+on:
+  push:
+    # A release: push a tag such as prod-0.1.
+    tags: ['prod-*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-site-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      NX_NO_CLOUD: true
+      # Used for canonical links, the sitemap and link previews.
+      VITE_SITE_URL: https://siyar.logfn.io
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          # Without this, recordings kept in Git LFS would be published as small text files.
+          lfs: true
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - run: npm run format:check
+      # Stories, lint, types, tests and the build.
+      - run: npm run check
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: site
+          path: dist/web
+          retention-days: 7
+          if-no-files-found: error
+
+  deploy:
+    needs: build
+    # Runs only for a prod-* tag (pushed, or chosen in "Run workflow"), and only
+    # once the setup is done and the DEPLOY_ENABLED repository variable is "true".
+    if: startsWith(github.ref, 'refs/tags/prod-') && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    # One deploy at a time, whichever tag started it.
+    concurrency:
+      group: deploy-site-production
+      cancel-in-progress: false
+    # The environment holds the secrets and is limited to prod-* tags. Azure
+    # trusts tokens issued for this environment only.
+    environment: production
+    permissions:
+      contents: read
+      id-token: write # lets azure/login exchange a GitHub token for an Azure one (OIDC)
+    env:
+      STORAGE_ACCOUNT: ${{ secrets.AZURE_STORAGE_ACCOUNT }}
+      RESOURCE_GROUP: ${{ secrets.AZURE_RESOURCE_GROUP }}
+      FRONTDOOR_PROFILE: ${{ secrets.AZURE_FRONTDOOR_PROFILE }}
+      FRONTDOOR_ENDPOINT: ${{ secrets.AZURE_FRONTDOOR_ENDPOINT }}
+      # This site's folder in the $web container. The container is shared with
+      # other websites: every step below must stay inside this folder.
+      PREFIX: siyar
+      SITE_DOMAIN: siyar.logfn.io
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: site
+          path: dist
+
+      - name: Sort the files by how they are cached
+        run: |
+          test -f dist/index.html
+          test -f dist/en/index.html
+          # The full list of files that make up the site, as blob names.
+          (cd dist && find . -type f) | sed "s|^\./|$PREFIX/|" | sort > local.txt
+          echo "$(wc -l < local.txt) files"
+          mkdir -p stage/assets stage/media
+          # Versioned files: their names change whenever their content does.
+          mv dist/assets stage/assets/assets
+          # Recordings keep their name when they are recorded again.
+          if [ -d dist/media ]; then mv dist/media stage/media/media; fi
+
+      - uses: azure/login@7184910d9eb2b1c5e48f7073824a90609bb9b6d6 # v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      # Versioned assets first, cached for a year.
+      - name: Upload assets
+        run: |
+          az storage blob upload-batch --auth-mode login --account-name "$STORAGE_ACCOUNT" \
+            --destination '$web' --destination-path "$PREFIX" --source stage/assets \
+            --overwrite --only-show-errors \
+            --content-cache-control "public, max-age=31536000, immutable"
+
+      # Recordings are large and rarely change. Cached for a day.
+      - name: Upload recordings
+        run: |
+          if [ -d stage/media/media ]; then
+            az storage blob upload-batch --auth-mode login --account-name "$STORAGE_ACCOUNT" \
+              --destination '$web' --destination-path "$PREFIX" --source stage/media \
+              --overwrite --only-show-errors \
+              --content-cache-control "public, max-age=86400"
+          fi
+
+      # Pages last, with a short cache, so a page never points at a file that is
+      # not there yet.
+      - name: Upload pages
+        run: |
+          az storage blob upload-batch --auth-mode login --account-name "$STORAGE_ACCOUNT" \
+            --destination '$web' --destination-path "$PREFIX" --source dist \
+            --overwrite --only-show-errors \
+            --content-cache-control "public, max-age=300"
+
+      - name: Remove files that are no longer part of the site
+        run: |
+          az storage blob list --auth-mode login --account-name "$STORAGE_ACCOUNT" --container-name '$web' \
+            --prefix "$PREFIX/" --query "[].name" -o tsv --num-results "*" --only-show-errors | sort > remote.txt
+          comm -23 remote.txt local.txt | while IFS= read -r blob; do
+            # Never touch anything outside this site's folder.
+            case "$blob" in "$PREFIX"/*) ;; *) continue ;; esac
+            echo "Deleting $blob"
+            az storage blob delete --auth-mode login --account-name "$STORAGE_ACCOUNT" \
+              --container-name '$web' --name "$blob" --only-show-errors
+          done
+
+      - name: Purge the Front Door cache for this site's domain
+        run: |
+          az afd endpoint purge --resource-group "$RESOURCE_GROUP" --profile-name "$FRONTDOOR_PROFILE" \
+            --endpoint-name "$FRONTDOOR_ENDPOINT" --domains "$SITE_DOMAIN" --content-paths '/*' --no-wait

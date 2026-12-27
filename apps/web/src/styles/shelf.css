@@ -1,0 +1,71 @@
+.shelf {
+  padding-block: 22px 20px;
+}
+.shelf h2 {
+  margin-bottom: 14px;
+  font-size: 26px;
+}
+.shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 200px), 1fr));
+  gap: 22px 16px;
+}
+@media (max-width: 480px) {
+  .shelf-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (min-width: 1000px) {
+  .shelf-grid {
+    grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
+  }
+}
+.tile {
+  position: relative;
+}
+.tile-picture {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--panel);
+}
+.tile-picture .scene {
+  transition: scale 0.35s;
+}
+.tile:hover .scene {
+  scale: 1.05;
+}
+.tile-picture .round-button {
+  position: absolute;
+  z-index: 2;
+  inset-inline-end: 10px;
+  bottom: 10px;
+}
+.tile h3 {
+  margin-top: 10px;
+  font-size: 20px;
+}
+.tile h3 a {
+  color: var(--ink);
+  text-decoration: none;
+}
+/* The whole tile opens the story, except the play button above it. */
+.tile h3 a::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.tile p {
+  margin: 2px 0 0;
+  color: var(--soft);
+  font-size: 16px;
+  line-height: 1.45;
+}
+[lang='ur'] .tile h3 {
+  margin-top: 4px;
+}
+[lang='ur'] .tile p {
+  font-size: 15px;
+  line-height: 2.1;
+}

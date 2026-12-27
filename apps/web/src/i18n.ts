@@ -1,0 +1,79 @@
+import type { Lang, Story } from '@siyar/content/types';
+import { createContext, use } from 'react';
+
+const ur = {
+  dir: 'rtl',
+  description: 'صحابہ کرام اور صحابیات کی زندگی کی کہانیاں، اردو اور انگریزی میں، مکمل حوالوں کے ساتھ۔',
+  latest: 'تازہ ترین کہانیاں',
+  men: 'صحابہ کرام',
+  women: 'صحابیات',
+  minutes: (n: number) => `${n} منٹ`,
+  playIntro: 'تعارف سنیں',
+  intro: 'تعارف',
+  readStory: 'کہانی پڑھیں',
+  listen: 'پوری کہانی سنیں',
+  stop: 'روکیں',
+  close: 'بند کریں',
+  pauseBanner: 'بینر روکیں',
+  playBanner: 'بینر چلائیں',
+  noRecording: 'اصل آواز ابھی ریکارڈ ہونی ہے',
+  untranslated: 'اردو ترجمہ جلد آ رہا ہے۔ فی الحال کہانی انگریزی میں ہے۔',
+  timeline: 'اہم واقعات',
+  references: 'حوالہ جات',
+  referencesNote:
+    'کہانی کا ہر حوالہ یہاں درج ہے۔ یہ فہرست ایک عوامی ریپازٹری میں ہے، جہاں کوئی بھی اسے پرکھ سکتا ہے اور تصحیح تجویز کر سکتا ہے۔',
+  reference: (n: number) => `حوالہ ${n}`,
+  noPeople: 'اس سائٹ پر کسی انسان کی تصویر نہیں بنائی جاتی۔ صرف جگہیں، اشیا، روشنی اور موسم دکھائے جاتے ہیں۔',
+  notFound: 'یہ صفحہ موجود نہیں',
+  goHome: 'تمام کہانیاں دیکھیں',
+  loading: 'کہانی کھل رہی ہے',
+  failed: 'کہانی نہیں کھل سکی۔ صفحہ دوبارہ کھولیں۔',
+  facts: { tribe: 'قبیلہ', born: 'پیدائش', acceptedIslam: 'قبولِ اسلام', died: 'وفات' } as Record<
+    Story['facts'][number]['key'],
+    string
+  >,
+};
+
+const en: typeof ur = {
+  dir: 'ltr',
+  description:
+    'Life stories of the men and women who were Companions of the Prophet, in Urdu and English, with full references.',
+  latest: 'Latest stories',
+  men: 'The men',
+  women: 'The women',
+  minutes: (n) => `${n} minutes`,
+  playIntro: 'Play introduction',
+  intro: 'Introduction',
+  readStory: 'Read the story',
+  listen: 'Listen to the story',
+  stop: 'Stop',
+  close: 'Close',
+  pauseBanner: 'Pause banner',
+  playBanner: 'Play banner',
+  noRecording: 'The final voice has not been recorded yet',
+  untranslated: '',
+  timeline: 'Timeline',
+  references: 'References',
+  referencesNote:
+    'Every reference mark in the story leads here. This list is kept in a public repository, where anyone can check it and suggest a correction.',
+  reference: (n) => `Reference ${n}`,
+  noPeople:
+    'No person is ever drawn on this site. The pictures show only places, objects, light and weather.',
+  notFound: 'This page does not exist',
+  goHome: 'See all stories',
+  loading: 'Opening the story',
+  failed: 'The story could not be opened. Please reload the page.',
+  facts: { tribe: 'Tribe', born: 'Born', acceptedIslam: 'Accepted Islam', died: 'Died' },
+};
+
+export const strings = { ur, en };
+
+export const LangContext = createContext<Lang>('ur');
+
+/** The current language and its texts. */
+export const useLang = () => {
+  const lang = use(LangContext);
+  return { lang, t: strings[lang] };
+};
+
+export const dirOf = (lang: Lang) => strings[lang].dir as 'rtl' | 'ltr';

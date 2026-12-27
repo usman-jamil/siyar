@@ -1,0 +1,51 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "web",
+  "projectType": "application",
+  "sourceRoot": "apps/web/src",
+  "targets": {
+    "dev": {
+      "command": "vite",
+      "options": { "cwd": "apps/web" },
+      "dependsOn": ["content:build"],
+      "continuous": true,
+      "metadata": { "description": "Development server. Reloads when contents/ changes" }
+    },
+    "build": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/web",
+        "parallel": false,
+        "commands": [
+          "vite build",
+          "vite build --ssr src/entry-server.tsx --outDir ../../dist/.ssr",
+          "node scripts/prerender.ts"
+        ]
+      },
+      "dependsOn": ["content:build"],
+      "cache": true,
+      "inputs": ["default", "^default", "contents", { "env": "VITE_SITE_URL" }],
+      "outputs": ["{workspaceRoot}/dist/web"],
+      "metadata": { "description": "Static site in dist/web, one HTML file per page" }
+    },
+    "build-standalone": {
+      "command": "vite build --mode standalone --outDir ../../dist/standalone",
+      "options": { "cwd": "apps/web" },
+      "dependsOn": ["content:build"],
+      "cache": true,
+      "inputs": ["default", "^default", "contents"],
+      "outputs": ["{workspaceRoot}/dist/standalone"],
+      "metadata": {
+        "description": "Preview bundle that works from any folder and keeps its page out of the address bar"
+      }
+    },
+    "preview": {
+      "command": "vite preview",
+      "options": { "cwd": "apps/web" },
+      "dependsOn": ["build"],
+      "continuous": true
+    },
+    "typecheck": { "command": "tsc -p apps/web/tsconfig.json" },
+    "lint": { "command": "eslint apps/web" }
+  }
+}

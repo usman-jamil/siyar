@@ -1,0 +1,81 @@
+.intro-player {
+  width: 100vw;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: #000;
+  color: var(--ink);
+}
+.intro-scene {
+  position: absolute;
+  inset: 0;
+  animation: intro-push 42s linear both;
+}
+@keyframes intro-push {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.22);
+  }
+}
+/* Cinema bars and a dark foot for the captions. */
+.intro-player::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-block: 7vh solid #000;
+  background: linear-gradient(to top, #000d, #0000 60%);
+  pointer-events: none;
+}
+.intro-player .actions {
+  position: absolute;
+  z-index: 2;
+  inset-inline: 0;
+  bottom: calc(7vh + 18px);
+  justify-content: center;
+}
+.intro-note {
+  position: absolute;
+  z-index: 2;
+  top: calc(7vh + 8px);
+  inset-inline: 16px;
+  margin: 0;
+  font-size: 15px;
+  text-align: center;
+  text-shadow: 0 1px 6px #000;
+}
+.intro-line {
+  position: absolute;
+  z-index: 2;
+  inset-inline: max(6vw, 20px);
+  bottom: calc(7vh + 86px);
+  max-width: 24ch;
+  margin: 0 auto;
+  font-family: var(--display);
+  font-size: clamp(26px, 3.6vw, 46px);
+  line-height: 1.25;
+  text-align: center;
+  text-shadow: 0 2px 14px #000;
+  text-wrap: balance;
+}
+[lang='ur'] .intro-line {
+  max-width: 30ch;
+  font-family: var(--urdu);
+  font-size: clamp(23px, 3vw, 38px);
+  line-height: 2.05;
+}
+.intro-line span {
+  display: block;
+  animation: intro-line 0.7s both;
+}
+@keyframes intro-line {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
