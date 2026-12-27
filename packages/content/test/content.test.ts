@@ -113,6 +113,26 @@ test('narration has no reference marks and speaks ﷺ in full', () => {
   assert.match(toNarration(stories.en[0]!).body, /A fact\. The Prophet peace be upon him spoke\./);
 });
 
+test('checks a recording script against its story', () => {
+  const script = (body: string) =>
+    site({
+      'en/a.md': english('a'),
+      'ur/a.md': urdu('a'),
+      'sounds.yaml': 'wind: {}',
+      'en/a.cover.md': `---\nslug: a\n---\n${body}`,
+    });
+  const good = script(
+    '{{SOUND wind start}}\n[warmly] One.\n\n{{SOUND wind stop}}\n{{SILENCE 2}}\n[pause] Two!',
+  );
+  assert.deepEqual([good.errors, good.notes.filter((n) => n.includes('cover'))], [[], []]);
+  assert.equal(good.stories.en.length, 1, 'a script is not a story');
+  assert.match(script('One.\n\nThree.').notes.join(), /no longer matches the story/);
+  const bad = script('{{SOUND wind start}}\n{{SOUND drum once}}\n[laughs] One.\n\nTwo.').errors.join('\n');
+  assert.match(bad, /"drum" is not in/);
+  assert.match(bad, /\[laughs\] is not an approved/);
+  assert.match(bad, /"wind" never ends/);
+});
+
 test('the real contents are valid', () => {
   assert.deepEqual(loadSite(paths.contents).errors, []);
 });

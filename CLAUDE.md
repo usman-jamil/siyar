@@ -60,6 +60,8 @@ If a result looks out of date, add `--skip-nx-cache`. If that changes the result
 ```text
 contents/en/<slug>.md          source of facts, references, order and banner
 contents/ur/<slug>.md          Urdu name, tagline, intro, and the translation when it exists
+contents/<lang>/<slug>.cover.md  marked-up recording script of the intro. <slug>.story.md: the same for the story
+contents/sounds.yaml           background sounds the scripts may use
 contents/<lang>/audio/<slug>/  intro.mp3, story.mp3 (optional; ogg and wav also work)
 
 packages/content/              project "content". Runs in Node only
@@ -68,6 +70,7 @@ packages/content/              project "content". Runs in Node only
   src/load.ts                  reads, checks and combines both languages
   src/build.ts                 writes packages/content/dist, copies audio
   src/narration.ts             text for recording
+  src/script.ts                reads and checks the recording scripts
   src/cli.ts                   build | validate | narration
   dist/                        generated. Never edit, never commit
 
@@ -126,7 +129,7 @@ Dependencies go one way: `web` uses `scenes` and `content`. Those two use nothin
 
 1. Change `contents/en/<slug>.md`. Keep each reference mark beside the fact it supports.
 2. If the Urdu translation exists, tell the owner which paragraph changed. Do not translate it yourself.
-3. Run `npx nx validate content`.
+3. Run `npx nx validate content`. If it notes that a recording script no longer matches, change the same words in `<slug>.cover.md` or `<slug>.story.md`, and say that the recording is out of date.
 4. In your summary, list every factual change with its source, so that it can be proofread.
 
 ### Add a story

@@ -21,8 +21,8 @@ Do not change a voice without asking.
 
 - One passage is finished in both languages as a trial: "Before Islam" from Asma's story.
 - No full story or introduction has been recorded.
-- 7 of the 11 Urdu translations were in `contents/ur` on 27 December. All 7 passed `npx nx validate content`. They still needed proofreading.
-- Missing then: `umar-ibn-al-khattab`, `uthman-ibn-affan`, `umm-haram-bint-milhan`, `umm-sulaym-bint-milhan`.
+- All 11 Urdu translations are in `contents/ur`. Their `status` still says they await proofreading.
+- Abu Bakr is first. His four recording scripts are written and wait for the owner's approval.
 
 ## Before recording a story
 
@@ -31,19 +31,39 @@ Do not change a voice without asking.
 3. `npx nx narration content` writes the plain text to `dist/narration/<lang>/<slug>.intro.txt` and `<slug>.story.txt`. Reference marks are already removed and ﷺ is written out.
 4. The owner has approved the marked-up script and the credit cost.
 
-Start with one whole story, such as Al-Khansa. Let the owner hear it before doing the rest.
+Start with one whole story. Let the owner hear it before doing the rest.
 
 ## Marking up a script
 
-Use two kinds of marks:
+Each recording has a script beside its story, in both languages:
+
+| File | Recorded as | Words come from |
+|---|---|---|
+| `contents/<lang>/<slug>.cover.md` | `intro.mp3`, played from the banner and the tiles | `intro` in `<slug>.md` |
+| `contents/<lang>/<slug>.story.md` | `story.mp3`, played on the story page | the story in `<slug>.md` |
+
+Two kinds of marks:
 
 - `[tag]` is a direction to the voice and stays in the text sent to ElevenLabs.
-- `{{SOUND ...}}` on its own line is a background sound. Remove it before sending. The sound is made separately and mixed in.
+- `{{...}}` on its own line is for the mix. It is removed before sending.
+
+| Mark | Meaning |
+|---|---|
+| `{{SOUND market start}}` | A background begins and is repeated for as long as needed |
+| `{{SOUND market fade}}` | It fades out |
+| `{{SOUND market stop}}` | It cuts to silence at once |
+| `{{SOUND rumble once}}` | A single sound. It plays under the next words and fades before the next sound or quotation |
+| `{{SILENCE 2}}` | Two seconds with no sound at all |
+
+The names are in `contents/sounds.yaml`. A blank line is a new paragraph. `toVoiceText` in `packages/content/src/script.ts` gives the exact text to send.
+
+`npx nx validate content` stops on an unknown sound, a sound that never ends, or a tag that is not approved. It notes when a script no longer has the same words as its story.
 
 Rules:
 
-- Never change, add or drop a word. Only tags may be added.
-- Tags in use: `[pause]`, `[long pause]`, `[warmly]`, `[serious]`, `[softly]`, `[calm]`, `[confident]`, `[slowly]`. A tone lasts until the next one.
+- Never change, add or drop a word. Only marks and commas may be added. ﷺ is written out.
+- Tags in use: `[pause]`, `[long pause]`, `[warmly]`, `[serious]`, `[softly]`, `[calm]`, `[confident]`, `[slowly]`, `[whispers]`. A tone lasts until the next one, so set `[calm]` before a quotation from the Prophet ﷺ or the Quran.
+- `[whispers]` is only for the narrator's own sentences, never for words a Companion spoke.
 - Never use `[laughs]`, `[crying]`, `[gasps]` or similar. They add emotions that the sources do not report.
 - Quran and hadith lines get a pause before and after, no tone tag, and no loud sound under them.
 - No AI voice recites the Quran in Arabic.
@@ -51,6 +71,8 @@ Rules:
 - Use silence after a heavy moment.
 
 ### The approved trial, as an example
+
+It was written before the marks above were fixed, so its sound lines look different.
 
 ```text
 {{SOUND breeze starts}}
@@ -78,6 +100,8 @@ Only a few years before the Hijrah they fought the bloodiest of their battles, a
 ## Sounds already made
 
 They are in the ElevenLabs flow "Siyar trial - Asma, before Islam (Urdu)", flow ID `gS16IBZ2YerdKKAaoc44`. Reuse them so that the stories sound like one series. Make a new sound only when a story needs one, such as the sea for Umm Haram.
+
+`contents/sounds.yaml` is the full list, with prompts and levels. A sound with `node: null` has not been made yet. No bells for caravans, and no animal calls.
 
 | Sound | Node ID | Length | Level in the mix |
 |---|---|---|---|

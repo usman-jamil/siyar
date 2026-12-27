@@ -2,6 +2,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse as parseYaml } from 'yaml';
 import { definitionToInline, parseBody, plainText, toBlocks } from './markdown.ts';
+import { toNarration } from './narration.ts';
+import { checkScript, findDifference, scriptOf } from './script.ts';
 import type { Block, Catalogue, Inline, Lang, Story, StoryAudio, StoryCard } from './types.ts';
 import { LANGS } from './types.ts';
 
@@ -51,7 +53,7 @@ export const loadSite = (contentsDir: string): Site => {
       return files;
     }
     for (const name of readdirSync(dir)
-      .filter((n) => n.endsWith('.md') && n !== 'README.md')
+      .filter((n) => n.endsWith('.md') && n !== 'README.md' && !scriptOf(n))
       .sort()) {
       const slug = name.slice(0, -3);
       const path = `contents/${lang}/${name}`;
@@ -218,6 +220,34 @@ export const loadSite = (contentsDir: string): Site => {
             `contents/${story.bodyLang}/${story.slug}.md: links to "${target}.md", which does not exist`,
           );
     catalogues[lang] = { stories: stories[lang].map(toCard), latest };
+  }
+
+  const soundsPath = join(contentsDir, 'sounds.yaml');
+  const sounds = new Set(
+    existsSync(soundsPath) ? Object.keys(parseYaml(readFileSync(soundsPath, 'utf8')) as object) : [],
+  );
+  for (const lang of LANGS) {
+    const dir = join(contentsDir, lang);
+    for (const name of existsSync(dir) ? readdirSync(dir).sort() : []) {
+      const script = scriptOf(name);
+      if (!script) continue;
+      const path = `contents/${lang}/${name}`;
+      const story = stories[lang].find((s) => s.slug === script.slug);
+      if (!story) {
+        errors.push(`${path}: there is no story "${script.slug}"`);
+        continue;
+      }
+      try {
+        const { markdown } = splitFrontMatter(readFileSync(join(dir, name), 'utf8'));
+        errors.push(...checkScript(markdown, sounds).map((problem) => `${path}: ${problem}`));
+        const { intro, body } = toNarration(story);
+        // The site is still right, so an edited story only warns. The recording is what needs attention.
+        const difference = findDifference(markdown, script.kind === 'cover' ? intro : body, lang);
+        if (difference) notes.push(`${path}: no longer matches the story. ${difference}`);
+      } catch (error) {
+        errors.push(`${path}: ${error instanceof Error ? error.message : String(error)}`);
+      }
+    }
   }
   return { catalogues, stories, audio, errors: [...new Set(errors)], notes: [...new Set(notes)] };
 };
