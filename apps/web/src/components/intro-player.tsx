@@ -57,6 +57,7 @@ const IntroPlayer = ({ story, onClose }: { story: StoryCard; onClose: () => void
       lang,
       lines: story.intro,
       src,
+      times: story.audio.introTimes,
       rate: 0.82,
       pause: 650,
       onLine: setLine,

@@ -14,7 +14,13 @@ export type Inline =
 export type Block = { t: 'h2' | 'h3' | 'p'; c: Inline[] };
 
 /** Paths of recorded sound, relative to the site root. A missing path means it has not been recorded yet. */
-export type StoryAudio = { intro?: string; story?: string };
+export type StoryAudio = {
+  intro?: string;
+  story?: string;
+  /** When each line starts in the recording, in seconds. Without it the captions are timed by word count. */
+  introTimes?: number[];
+  storyTimes?: number[];
+};
 
 /** What the home page needs. */
 export type StoryCard = {

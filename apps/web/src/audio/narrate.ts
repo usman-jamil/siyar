@@ -6,6 +6,8 @@ export type Narration = {
   lines: string[];
   /** Address of the recording. Without it, or if it fails, the browser's own voice reads the lines. */
   src?: string | undefined;
+  /** When each line starts in the recording, in seconds. */
+  times?: number[] | undefined;
   /** Speed of the browser voice. 1 is normal. */
   rate: number;
   /** Silence after each line of the browser voice, in milliseconds. */
@@ -13,6 +15,9 @@ export type Narration = {
   onLine: (index: number) => void;
   onEnd: () => void;
 };
+
+/** Captions fade in, so they start slightly before the voice. */
+const CAPTION_LEAD = 0.25;
 
 const words = (text: string) => text.split(/\s+/).length;
 const spoken = (text: string, lang: Lang) =>
@@ -40,7 +45,7 @@ const speak = (text: string, voice: SpeechSynthesisVoice, rate: number) =>
   });
 
 /** Starts reading and returns a function that stops it. Call it from a click, or browsers will block the sound. */
-export const narrate = ({ lang, lines, src, rate, pause, onLine, onEnd }: Narration): (() => void) => {
+export const narrate = ({ lang, lines, src, times, rate, pause, onLine, onEnd }: Narration): (() => void) => {
   let active = true;
   let audio: HTMLAudioElement | undefined;
 
@@ -66,16 +71,25 @@ export const narrate = ({ lang, lines, src, rate, pause, onLine, onEnd }: Narrat
   };
 
   const playRecording = (address: string) => {
-    // Captions follow the recording by length: a line with twice the words gets twice the time.
+    // Without times, captions follow the recording by length: a line with twice the words gets twice the time.
     const weights = lines.map((line) => words(line) + 3);
     const total = weights.reduce((a, b) => a + b, 0);
     let current = -1;
     audio = new Audio(address);
     audio.ontimeupdate = () => {
       if (!active || !audio?.duration) return;
-      let left = (audio.currentTime / audio.duration) * total;
-      const found = weights.findIndex((w) => (left -= w) < 0);
-      const index = found < 0 ? lines.length - 1 : found;
+      let index: number;
+      if (times) {
+        const now = audio.currentTime + CAPTION_LEAD;
+        index = Math.max(
+          0,
+          times.findLastIndex((time) => time <= now),
+        );
+      } else {
+        let left = (audio.currentTime / audio.duration) * total;
+        const found = weights.findIndex((w) => (left -= w) < 0);
+        index = found < 0 ? lines.length - 1 : found;
+      }
       if (index !== current) onLine((current = index));
     };
     audio.onended = finish;

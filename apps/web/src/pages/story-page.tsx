@@ -126,6 +126,7 @@ const useStoryReader = (story: Story) => {
       lang: story.bodyLang,
       lines: story.blocks.map((block) => toPlainText(block.c)),
       src: mediaUrl(story.audio.story),
+      times: story.audio.storyTimes,
       rate: 0.92,
       pause: 350,
       onLine: setLine,

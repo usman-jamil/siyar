@@ -84,7 +84,26 @@ export const loadSite = (contentsDir: string): Site => {
     return '';
   };
 
-  const findAudio = (lang: Lang, slug: string): StoryAudio => {
+  /** `intro.times.json` beside a recording: one start time for each line. */
+  const readTimes = (path: string, lines: number): number[] | undefined => {
+    const file = join(contentsDir, path);
+    if (!existsSync(file)) return undefined;
+    try {
+      const times: unknown = JSON.parse(readFileSync(file, 'utf8'));
+      if (
+        Array.isArray(times) &&
+        times.length === lines &&
+        times.every((t, i) => typeof t === 'number' && t >= 0 && (i === 0 || t > times[i - 1]))
+      )
+        return times as number[];
+      errors.push(`contents/${path}: must be a list of ${lines} rising times in seconds, one for each line`);
+    } catch (error) {
+      errors.push(`contents/${path}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    return undefined;
+  };
+
+  const findAudio = (lang: Lang, slug: string, lines: { intro: number; story: number }): StoryAudio => {
     const found: StoryAudio = {};
     for (const kind of ['intro', 'story'] as const)
       for (const ext of AUDIO_EXTENSIONS) {
@@ -93,6 +112,8 @@ export const loadSite = (contentsDir: string): Site => {
         const to = `media/${lang}/${slug}/${kind}.${ext}`;
         audio.push({ from, to });
         found[kind] = to;
+        const times = readTimes(`${lang}/audio/${slug}/${kind}.times.json`, lines[kind]);
+        if (times) found[`${kind}Times`] = times;
       }
     return found;
   };
@@ -151,7 +172,10 @@ export const loadSite = (contentsDir: string): Site => {
       tagline: text(own, 'tagline'),
       intro: isLines(intro) ? intro : [],
       minutes: Math.max(1, Math.round(words / WORDS_PER_MINUTE)),
-      audio: findAudio(lang, slug),
+      audio: findAudio(lang, slug, {
+        intro: isLines(intro) ? intro.length : 0,
+        story: blocks.length,
+      }),
       bodyLang: translated ? lang : 'en',
       factsLang: hasFacts ? lang : 'en',
       facts: [

@@ -164,7 +164,7 @@ Add the path to `routes.ts`, the route to `app.tsx` for both languages, and the 
 
 Read `docs/audio-guide.md` first. The owner has chosen the narrators, the sounds and the script format, and each recording costs credits.
 
-Put the file in `contents/<lang>/audio/<slug>/`. The build finds it. No code changes.
+Put the file in `contents/<lang>/audio/<slug>/`. The build finds it. No code changes. Git LFS stores it, so `git lfs install` must have been run on the computer.
 
 ## React and TypeScript conventions
 
@@ -191,7 +191,7 @@ Put the file in `contents/<lang>/audio/<slug>/`. The build finds it. No code cha
 - `narrate()` plays the recording if there is one. If it is missing or fails, the browser voice reads the lines. If there is no voice, captions move on by themselves. All three must keep working.
 - Sound must start from a click, or browsers block it.
 - Only one voice at a time. Playing an introduction stops the story.
-- Captions are matched to a recording by word count. That is an estimate. Real timings would need a caption file, which does not exist yet.
+- Captions follow `intro.times.json` or `story.times.json` beside the recording: the second each line starts, one per intro line or story block. Without that file they are matched by word count, which drifts by seconds when there are pauses. A new recording or mix needs new times.
 
 ## Easy to get wrong
 

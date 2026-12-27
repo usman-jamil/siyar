@@ -108,6 +108,22 @@ test('picks up a recording from the language folder', () => {
   assert.equal(audio.length, 1);
 });
 
+test('reads the line times of a recording and checks them', () => {
+  const withTimes = (times: string) =>
+    site({
+      'en/a.md': english('a'),
+      'ur/a.md': urdu('a'),
+      'en/audio/a/intro.mp3': 'x',
+      'en/audio/a/intro.times.json': times,
+    });
+  const lines = withTimes('[]').stories.en[0]!.intro.length;
+  const good = Array.from({ length: lines }, (_, i) => i + 0.5);
+  assert.deepEqual(withTimes(JSON.stringify(good)).stories.en[0]!.audio.introTimes, good);
+  assert.deepEqual(withTimes(JSON.stringify(good)).errors, []);
+  for (const bad of [[...good, 99], good.toReversed()])
+    assert.match(withTimes(JSON.stringify(bad)).errors.join(), /intro\.times\.json: must be a list/);
+});
+
 test('narration has no reference marks and speaks ﷺ in full', () => {
   const { stories } = site({ 'en/a.md': english('a'), 'ur/a.md': urdu('a') });
   assert.match(toNarration(stories.en[0]!).body, /A fact\. The Prophet peace be upon him spoke\./);

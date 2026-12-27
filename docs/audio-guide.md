@@ -22,7 +22,7 @@ Do not change a voice without asking.
 - One passage is finished in both languages as a trial: "Before Islam" from Asma's story.
 - No full story or introduction has been recorded.
 - All 11 Urdu translations are in `contents/ur`. Their `status` still says they await proofreading.
-- Abu Bakr is first. His four recording scripts are written and wait for the owner's approval.
+- Abu Bakr is first. His four recording scripts are written. Both covers are recorded and in `contents/`. The full stories are not recorded yet.
 
 ## Before recording a story
 
@@ -159,13 +159,15 @@ If a name is wrong, keep the voice and fix the name: on `eleven_v4`, write its I
 ```text
 contents/<lang>/audio/<slug>/intro.mp3
 contents/<lang>/audio/<slug>/story.mp3
+contents/<lang>/audio/<slug>/intro.times.json
+contents/<lang>/audio/<slug>/story.times.json
 ```
 
+- A `times.json` file lists the second at which each line starts in the finished mix, such as `[2.5, 5.26]`. Captions follow it. It needs one time per `intro` line, or per heading and paragraph of the story. Make it new after every mix.
 - The build finds them. No code changes.
-- Plan for about five hours of audio, or roughly 220 MB at 96 kbps. Set up Git LFS before adding the first file.
+- Plan for about five hours of audio, or roughly 220 MB at 96 kbps. Git LFS stores the recordings (see `.gitattributes`). Everyone who clones the repository needs it: `brew install git-lfs`, then `git lfs install`.
 - Publish only audio made on a paid plan.
 
 ## Still open
 
 - Whether introductions may have music.
-- Real caption timings. The free word timings could be saved beside each recording, so that the site highlights each paragraph exactly. The site has no support for this yet.

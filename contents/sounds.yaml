@@ -50,13 +50,13 @@ cave:
   seconds: 20
   loop: true
   lufs: -34
-  node: null
+  node: lw8JsCvsFhHu5y5tqF9e
 footsteps:
   prompt: Several people walking on loose rock and gravel, coming closer, then stopping
   seconds: 8
   loop: false
   lufs: -27
-  node: null
+  node: TGilgcSnIA5yMsLqZ4Vy
 cloth-tear:
   prompt: One long strip of thick cloth torn by hand, close
   seconds: 2
@@ -68,7 +68,7 @@ sacks:
   seconds: 4
   loop: false
   lufs: -26
-  node: null
+  node: 7PY5j8xK7mCpaXomfLc9
 rumble:
   prompt: Deep low rumble of a mountain trembling, a few small stones rolling, then still
   seconds: 6
