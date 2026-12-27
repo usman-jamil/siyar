@@ -94,7 +94,8 @@ apps/web/                      project "web"
   src/audio/                   narrate.ts (recording or browser voice), wind.ts
   src/components/, src/pages/, src/styles/
 
-deploy/azure-setup.md          one-time Azure and GitHub setup, releases, caching
+deploy/README.md               one-time setup: Azure, Cloudflare DNS, GitHub, releases
+deploy/names.env               real Azure names. Ignored by Git: never commit or quote them in tracked files
 .github/workflows/ci.yml       checks on pull requests and main
 .github/workflows/deploy-site.yml  publishes to $web/siyar/ on a prod-* tag. Shared container: never write outside siyar/
 

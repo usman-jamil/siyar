@@ -112,7 +112,7 @@ Nothing else is needed. Until a recording exists, the site reads with the browse
 
 ## Put it online
 
-Pushing a tag named `prod-*` publishes the site to Azure. See [deploy/azure-setup.md](deploy/azure-setup.md).
+Pushing a tag named `prod-*` publishes the site to Azure. The one-time setup is in [deploy/README.md](deploy/README.md).
 
 `dist/web` is a plain static site with no server. Any static host works if it:
 

@@ -25,6 +25,7 @@ vite.config.ts.timestamp-*
 .vscode/
 .DS_Store
 
-# Scratch files from deploy/azure-setup.md. They hold Azure resource IDs
+# Real Azure names, and scratch files from deploy/azure-setup.md
+/deploy/names.env
 /condition.txt
 /purge-role.json

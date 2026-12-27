@@ -1,7 +1,7 @@
 # Checks and builds the site, and publishes it to the siyar/ folder of an Azure
 # Storage static website behind Azure Front Door, when a tag named prod-* is
 # pushed. Pull requests and pushes to main are checked by ci.yml.
-# Setup: deploy/azure-setup.md
+# Setup: deploy/README.md
 #
 # This repository is public, and so are its workflow logs. Every Azure name and ID
 # is therefore a secret of the "production" environment (secrets are masked in

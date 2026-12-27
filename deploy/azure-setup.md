@@ -1,61 +1,46 @@
-# Deploying to Azure
+# Part 1: Azure
 
-The site is served at `https://siyar.logfn.io` from the `siyar/` folder of an existing Azure Storage static website, through an existing Azure Front Door profile. Both also serve `logfn.io` and `geo.logfn.io`. This guide adds a domain, a route, two DNS records and a deploy identity. It creates no storage account and no Front Door profile.
+Adds a domain and a route to the existing Front Door profile, and an identity that GitHub uses to publish. Start with "Every time you open a new terminal" in [README.md](README.md).
 
-```text
-tag prod-*  ->  GitHub Actions  ->  $web/siyar/  ->  Front Door route (origin path /siyar)  ->  siyar.logfn.io
-```
+The commands follow the working setup of `geo.logfn.io`. They have not been run for this site yet, so compare each result with what the step says. Run each command once. A `create` command that reports that the item exists can be skipped.
 
-**This repository is public, and so are its workflow logs.** Never commit the real names or IDs of Azure resources. They go into GitHub as secrets (step 5).
-
-The commands follow the setup of `geo.logfn.io`. They have not been run for this site yet, so check each result. Run them in one shell, after `az login` and `gh auth login`.
-
-## 0. Names
+## 1. Look before you start
 
 ```bash
-SUBSCRIPTION_ID="<subscription id>"
-RG="<resource group>"
-STORAGE="<storage account>"
-AFD_PROFILE="<Front Door profile>"
-AFD_ENDPOINT="<Front Door endpoint>"
-ORIGIN_GROUP="<origin group that points at the storage website>"
-SITE_HOST="siyar.logfn.io"
-GITHUB_REPO="usman-jamil/siyar"
-
-az account set --subscription "$SUBSCRIPTION_ID"
-echo "$RG / $STORAGE / $AFD_PROFILE / $AFD_ENDPOINT / $ORIGIN_GROUP"   # none may be empty
+az afd route list --resource-group "$RG" --profile-name "$AFD_PROFILE" --endpoint-name "$AFD_ENDPOINT" --query "[].{name:name, folder:originPath, patterns:patternsToMatch[0]}" -o table
 ```
 
-## 1. First: protect `siyar/` from the logfn.io deploy
-
-The `logn` repository deletes every file in `$web` that is not its own, except `geo/`. Until that changes, **its next deploy deletes this whole site**. In `logn/.github/workflows/deploy-site.yml`, change
+This must list the routes of the other sites and none named `siyar`.
 
 ```bash
-grep -v '^geo/' all.txt | sort > remote.txt || true
+az afd origin list --resource-group "$RG" --profile-name "$AFD_PROFILE" --origin-group-name "$ORIGIN_GROUP" --query "[].{host:hostName, header:originHostHeader}" -o table
 ```
 
-to
+Both columns must show the **static website** address, `<account>.z<N>.web.core.windows.net`. The plain blob address would not turn `/stories/al-khansa/` into its `index.html`.
 
-```bash
-grep -vE '^(geo|siyar)/' all.txt | sort > remote.txt || true
-```
-
-and push it before the first deploy here. The `geo.logfn.io` workflow only deletes inside `geo/` and needs no change.
-
-## 2. Front Door: domain and route
+## 2. Add the domain
 
 ```bash
 az afd custom-domain create --resource-group "$RG" --profile-name "$AFD_PROFILE" \
   --custom-domain-name siyar --host-name "$SITE_HOST" \
   --certificate-type ManagedCertificate --minimum-tls-version TLS12
+```
 
-# The token for the TXT record in step 3
-az afd custom-domain show --resource-group "$RG" --profile-name "$AFD_PROFILE" \
-  --custom-domain-name siyar --query "validationProperties.validationToken" -o tsv
+Azure creates and renews the certificate once the DNS records of part 2 exist.
 
+## 3. Add the route
+
+The route sends `siyar.logfn.io` to the same storage website, but inside the `siyar/` folder.
+
+```bash
 DOMAIN_ID=$(az afd custom-domain show --resource-group "$RG" --profile-name "$AFD_PROFILE" \
   --custom-domain-name siyar --query id -o tsv)
+echo "$DOMAIN_ID"
+```
 
+This must print a long path that ends in `/siyar`.
+
+```bash
 az afd route create --resource-group "$RG" --profile-name "$AFD_PROFILE" --endpoint-name "$AFD_ENDPOINT" \
   --route-name siyar --origin-group "$ORIGIN_GROUP" --origin-path /siyar \
   --formatted-custom-domains "[{id:$DOMAIN_ID}]" --link-to-default-domain Disabled \
@@ -64,66 +49,57 @@ az afd route create --resource-group "$RG" --profile-name "$AFD_PROFILE" --endpo
   --cache-configuration "{query-string-caching-behavior:IgnoreQueryString,compression-settings:{is-compression-enabled:true,content-types-to-compress:[text/html,text/css,application/javascript,text/javascript,application/json,image/svg+xml]}}"
 ```
 
-- The origin must be the storage account's **static website** endpoint (`<account>.z<N>.web.core.windows.net`). The plain blob endpoint does not turn `/stories/al-khansa/` into its `index.html`.
-- `--link-to-default-domain Disabled` is needed because another route already answers on the endpoint's own host name.
+`--link-to-default-domain Disabled` matters: the `logfn.io` route already answers on the endpoint's own address.
 
-## 3. DNS
+## 4. Create the deploy identity
+
+GitHub signs in with a short-lived token (OpenID Connect), so no password or storage key exists. This repository gets its own identity, separate from the other two sites.
 
 ```bash
-az afd endpoint show --resource-group "$RG" --profile-name "$AFD_PROFILE" \
-  --endpoint-name "$AFD_ENDPOINT" --query hostName -o tsv
+APP_ID=$(az ad app create --display-name "$APP_NAME" --query appId -o tsv)
+az ad sp create --id "$APP_ID" --query id -o tsv
 ```
 
-| Type  | Name             | Content                                 | Proxy        |
-| ----- | ---------------- | --------------------------------------- | ------------ |
-| TXT   | `_dnsauth.siyar` | the validation token from step 2        |              |
-| CNAME | `siyar`          | the endpoint host name, `….azurefd.net` | **DNS only** |
+Run this only once: a second run can make a second identity.
 
-Keep the TXT record. Front Door uses it to renew the certificate. Wait for `Approved`:
+Now trust tokens from this repository's `production` environment, and nothing else. GitHub decides the first part of the subject, so read it from there:
 
 ```bash
-az afd custom-domain show --resource-group "$RG" --profile-name "$AFD_PROFILE" --custom-domain-name siyar \
-  --query "{host:hostName, validation:domainValidationState, provisioning:provisioningState}" -o table
-```
-
-## 4. A deploy identity for this repository
-
-GitHub signs in with OpenID Connect, so no password or storage key is stored. This repository gets its own identity, which can only change blobs under `siyar/` and purge the cache.
-
-### GitHub environment, limited to `prod-*` tags
-
-```bash
-gh api -X PUT "repos/${GITHUB_REPO}/environments/production" \
-  -F "deployment_branch_policy[protected_branches]=false" \
-  -F "deployment_branch_policy[custom_branch_policies]=true"
-gh api -X POST "repos/${GITHUB_REPO}/environments/production/deployment-branch-policies" \
-  -f name='prod-*' -f type=tag
-```
-
-### App registration and trust
-
-```bash
-# Newer repositories use a subject that includes IDs, so read the prefix from GitHub.
 SUB_PREFIX=$(gh api "repos/${GITHUB_REPO}/actions/oidc/customization/sub" --jq '.sub_claim_prefix // empty')
-SUB_PREFIX=${SUB_PREFIX:-repo:${GITHUB_REPO}}
+SUBJECT="${SUB_PREFIX:-repo:${GITHUB_REPO}}:environment:production"
+echo "$SUBJECT"
+```
 
-APP_ID=$(az ad app create --display-name "github-siyar-deploy" --query appId -o tsv)
-az ad sp create --id "$APP_ID"
+It must start with `repo:` and end with `:environment:production`.
+
+```bash
 az ad app federated-credential create --id "$APP_ID" --parameters "{
   \"name\": \"github-production\",
   \"issuer\": \"https://token.actions.githubusercontent.com\",
-  \"subject\": \"${SUB_PREFIX}:environment:production\",
+  \"subject\": \"${SUBJECT}\",
   \"audiences\": [\"api://AzureADTokenExchange\"]
 }"
 ```
 
-If the sign-in fails with `AADSTS700213`, the log shows the subject GitHub sent. Make the credential's subject match it exactly.
+## 5. Give the identity its permissions
 
-### Storage: the `siyar/` folder only
+Load the IDs. These lines also work later, in a new terminal:
 
 ```bash
+APP_ID=$(az ad app list --display-name "$APP_NAME" --query "[0].appId" -o tsv)
+SP_ID=$(az ad sp show --id "$APP_ID" --query id -o tsv)
 STORAGE_ID=$(az storage account show --name "$STORAGE" --resource-group "$RG" --query id -o tsv)
+AFD_ID=$(az afd profile show --resource-group "$RG" --profile-name "$AFD_PROFILE" --query id -o tsv)
+echo "$APP_ID / $SP_ID / $STORAGE_ID / $AFD_ID"
+```
 
+None of the four may be empty.
+
+### Storage: only the `siyar/` folder
+
+The condition allows reading, writing and deleting only where the path starts with `siyar/`. Listing file names stays open, because the workflow lists its folder to find old files.
+
+```bash
 cat > condition.txt <<'EOF'
 (
  (
@@ -143,61 +119,77 @@ cat > condition.txt <<'EOF'
  )
 )
 EOF
+```
 
-az role assignment create --assignee "$APP_ID" --role "Storage Blob Data Contributor" \
+```bash
+az role assignment create --assignee-object-id "$SP_ID" --assignee-principal-type ServicePrincipal \
+  --role "Storage Blob Data Contributor" \
   --scope "${STORAGE_ID}/blobServices/default/containers/\$web" \
   --condition "$(cat condition.txt)" --condition-version "2.0"
+```
+
+### Front Door: only clearing the cache
+
+The role `Front Door Cache Purger` was made for `geo.logfn.io` on this same profile. It cannot change any route. This must list it:
+
+```bash
+az role definition list --name "Front Door Cache Purger" --scope "$AFD_ID" --query "[].{name:roleName, actions:permissions[0].actions}" -o json
+```
+
+```bash
+az role assignment create --assignee-object-id "$SP_ID" --assignee-principal-type ServicePrincipal \
+  --role "Front Door Cache Purger" --scope "$AFD_ID"
+```
+
+### Check both
+
+```bash
+az role assignment list --assignee "$APP_ID" --all --query "[].{role:roleDefinitionName, scope:scope, condition:condition}" -o json
+```
+
+There must be exactly two. The storage one must end in `/containers/$web` and its condition must contain `siyar/`. **If the condition is empty, stop and delete that assignment**: without it the identity could change the other two sites.
+
+Remove the scratch file:
+
+```bash
 rm condition.txt
 ```
 
-### Front Door: purge only
-
-The custom role `Front Door Cache Purger` was made for `geo.logfn.io` on the same profile. Reuse it:
+## 6. Values for the DNS records
 
 ```bash
-AFD_ID=$(az afd profile show --resource-group "$RG" --profile-name "$AFD_PROFILE" --query id -o tsv)
-az role definition list --name "Front Door Cache Purger" --scope "$AFD_ID" -o table   # must list one role
-az role assignment create --assignee "$APP_ID" --role "Front Door Cache Purger" --scope "$AFD_ID"
+az afd endpoint show --resource-group "$RG" --profile-name "$AFD_PROFILE" --endpoint-name "$AFD_ENDPOINT" --query hostName -o tsv
 ```
-
-## 5. GitHub secrets and the switch
 
 ```bash
-gh secret set AZURE_CLIENT_ID          --repo "$GITHUB_REPO" --env production --body "$APP_ID"
-gh secret set AZURE_TENANT_ID          --repo "$GITHUB_REPO" --env production --body "$(az account show --query tenantId -o tsv)"
-gh secret set AZURE_SUBSCRIPTION_ID    --repo "$GITHUB_REPO" --env production --body "$SUBSCRIPTION_ID"
-gh secret set AZURE_STORAGE_ACCOUNT    --repo "$GITHUB_REPO" --env production --body "$STORAGE"
-gh secret set AZURE_RESOURCE_GROUP     --repo "$GITHUB_REPO" --env production --body "$RG"
-gh secret set AZURE_FRONTDOOR_PROFILE  --repo "$GITHUB_REPO" --env production --body "$AFD_PROFILE"
-gh secret set AZURE_FRONTDOOR_ENDPOINT --repo "$GITHUB_REPO" --env production --body "$AFD_ENDPOINT"
+az afd custom-domain show --resource-group "$RG" --profile-name "$AFD_PROFILE" --custom-domain-name siyar --query "validationProperties.validationToken" -o tsv
 ```
 
-Last, once step 1 is live, switch deploys on. Until then a tag only checks and builds:
+The first is the CNAME content, the second is the TXT content. The code expires after about a week. Go on with [part 2](cloudflare-setup.md).
+
+## If something goes wrong
+
+| Problem                                           | What to do                                                                                                                                                     |
+| ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Property id '' ... is invalid`                   | A variable is empty. Load the names again, see [README.md](README.md)                                                                                          |
+| `AuthorizationFailed`                             | The wrong account or subscription is selected. Check `az account show`                                                                                         |
+| Role assignment says the principal does not exist | Azure is still spreading the new identity. Wait a minute and repeat                                                                                            |
+| The validation code expired                       | `az afd custom-domain regenerate-validation-token --resource-group "$RG" --profile-name "$AFD_PROFILE" --custom-domain-name siyar`, then update the TXT record |
+
+## Undo
+
+This removes only what this guide added. The files in `siyar/` stay in storage.
 
 ```bash
-gh variable set DEPLOY_ENABLED --repo "$GITHUB_REPO" --body "true"
+az afd route delete --resource-group "$RG" --profile-name "$AFD_PROFILE" --endpoint-name "$AFD_ENDPOINT" --route-name siyar
 ```
-
-In the repository settings, also protect `main` and `prod-*` tags with rulesets, and require approval for workflows from outside contributors.
-
-## 6. Release
 
 ```bash
-git tag prod-0.1 && git push origin prod-0.1
+az afd custom-domain delete --resource-group "$RG" --profile-name "$AFD_PROFILE" --custom-domain-name siyar
 ```
 
-Use a new name each time. To run a release again, open Actions, choose **Deploy site**, then **Run workflow** with the tag.
+```bash
+az ad app delete --id "$(az ad app list --display-name "$APP_NAME" --query "[0].appId" -o tsv)"
+```
 
-Then check `/`, `/en/`, `/stories/al-khansa/` and a story address without its last slash, and that `logfn.io` and `geo.logfn.io` still work.
-
-| Files                      | Cached for | Why                                         |
-| -------------------------- | ---------- | ------------------------------------------- |
-| `assets/`                  | 1 year     | Names change with the content               |
-| `media/`                   | 1 day      | Large, and keep their name when re-recorded |
-| Pages, sitemap, robots.txt | 5 minutes  | Fixed names                                 |
-
-Every deploy purges the Front Door cache for `siyar.logfn.io`. A visitor's own browser can keep an old recording for up to a day.
-
-## Known limit
-
-**A wrong address shows the logfn.io error page, not this site's `404.html`.** The storage account has one error page for all its websites.
+Then delete the two DNS records in Cloudflare.
