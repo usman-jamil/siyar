@@ -28,6 +28,25 @@ Every file also has its own `review_notes` in the front matter, listing what was
 - **Links:** sunnah.com links follow that site's normal pattern. They were not opened one by one.
 - **Not a scholar's review.** Before this goes public, please have someone qualified read it.
 
+## Noticed while recording
+
+The stories were recorded exactly as written. These places read differently in Urdu and English, or can be misheard. None was changed. A correction means recording that section again, about 400 to 1,400 credits.
+
+| Companion | Place | What to decide |
+|---|---|---|
+| Uthman | "ان کی والدہ، نبی کریم ﷺ کے والد عبداللہ کی بہن تھیں" | Can be heard as Uthman's own mother. The English says it was her mother, his grandmother |
+| Asma, Umm Haram, Rufaydah | "دستِ مبارک پر بیعت" | The Urdu adds "on his blessed hand" to the women's pledge. The English does not say it. Check with a scholar |
+| Ali | "اہلِ مکہ نے رسول اللہ کے الفاظ پر اعتراض کیا" | Can be heard as objecting to what the Prophet ﷺ said. The English: they objected to the words "Messenger of Allah" |
+| Ali | "Two days later he died", then "He left the world on his way to pray" | The two sentences do not fit together, in either language |
+| Nusaybah | "اپنی ماں کی مدد کرو" | The hadith has "help" in Urdu. The English has only "your mother, your mother!" |
+| Rufaydah | "انہیں اپنے گھر، ان کے خاندان کے پاس" | Can be heard as the Prophet's own house. The English: Sa'd's home |
+| Al-Khansa | "اپنی مظلومی کے بعد انتقام لیا" (Quran) | "Took revenge" in Urdu, "stand up after being wronged" in English |
+| Umm Haram | "شہادت کے وقت حرام پکار اٹھے" | The Urdu leaves out the spear from behind |
+| Umm Sulaym | "نُغَیر نامی ایک چھوٹا پرندہ" | A bird called Nughayr in Urdu. In English a nughayr is the kind of bird |
+| Asma | "جب آپ جماعت میں کوئی سوال پوچھنے لگیں" | "جماعت" can also mean congregational prayer |
+| Khalid | "محض ایک قصے کے طور پر پڑھیے" | Says "read", which is odd in a recording |
+| Khalid | Urdu introduction, "وہ پلٹتا ہے" | Singular for Khalid before Islam, respectful plural after it. It may be intended |
+
 ## Notes for the next steps
 
 - **Urdu:** do not let a model translate the hadith and Quran freely. Use an established Urdu translation for those lines. The open dataset at github.com/fawazahmed0/hadith-api has Urdu editions under the same hadith numbers. The classic Urdu series *Siyar al-Sahabah* (Darul Musannifin, Azamgarh) also covers the women in *Siyar al-Sahabiyat*. Check the rights before publishing any translation.

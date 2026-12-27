@@ -23,6 +23,21 @@ Do not change a voice without asking.
 - All 11 Urdu translations are in `contents/ur`. Their `status` still says they await proofreading.
 - Abu Bakr is first. Both covers and both full stories are recorded and in `contents/`: the English story is 12 min 56 s, the Urdu 16 min 40 s. The owner has listened to them and approved them.
 - Umar is next. Both covers are recorded and in `contents/`: 45 s in English, 50 s in Urdu. The owner has approved the covers. Both full stories are recorded and in `contents/` too: the English story is 14 min 11 s, the Urdu 18 min 2 s. The owner has asked for them to be committed and will review them together with the remaining Companions.
+- The other nine were recorded together on 27 December 2026, at the owner's request. **Nobody has listened to them yet.** The owner will review them, and Umar's stories, together.
+
+| Companion | English cover | English story | Urdu cover | Urdu story |
+|---|---|---|---|---|
+| Uthman | 43 s | 9 min 45 s | 49 s | 13 min 5 s |
+| Ali | 44 s | 10 min 42 s | 52 s | 13 min 52 s |
+| Khalid | 50 s | 11 min 30 s | 57 s | 15 min 0 s |
+| Nusaybah | 40 s | 9 min 53 s | 47 s | 12 min 20 s |
+| Asma | 41 s | 8 min 39 s | 45 s | 11 min 21 s |
+| Al-Khansa | 42 s | 8 min 41 s | 47 s | 11 min 14 s |
+| Umm Haram | 41 s | 8 min 30 s | 47 s | 11 min 36 s |
+| Rufaydah | 40 s | 9 min 7 s | 48 s | 12 min 13 s |
+| Umm Sulaym | 40 s | 10 min 52 s | 49 s | 14 min 8 s |
+
+What to look at in the texts while listening is in `docs/review-guide.md`, under "Noticed while recording".
 
 ## Before recording a story
 
@@ -99,7 +114,7 @@ Only a few years before the Hijrah they fought the bloodiest of their battles, a
 
 ## Sounds already made
 
-They are in the ElevenLabs flow "Siyar trial - Asma, before Islam (Urdu)", flow ID `gS16IBZ2YerdKKAaoc44`. Reuse them so that the stories sound like one series. Make a new sound only when a story needs one, such as the sea for Umm Haram.
+They are in the ElevenLabs flow "Siyar trial - Asma, before Islam (Urdu)", flow ID `gS16IBZ2YerdKKAaoc44`. Reuse them so that the stories sound like one series. Make a new sound only when a story needs one. The last one made was `sea`, for the crossings in Umm Haram's and Uthman's stories.
 
 `contents/sounds.yaml` is the full list, with prompts and levels. A sound with `node: null` has not been made yet. No bells for caravans, and no animal calls.
 
@@ -134,6 +149,9 @@ Record one section (`##` or `###` heading) at a time, the title together with th
 - Never call it again to retry. It charges again. Wait about 40 seconds and check.
 - Record one section (`##` heading) at a time. A mistake then costs one section, not a story.
 - `creative_transcribe_audio` on a speech node gives free word timings. It only lines up the script that was sent, so it does **not** prove that the voice said it.
+- Start it only after the speech has finished. Before that it is priced at 165 credits.
+- **The voice can leave out a one-word title.** It happened in four English stories (Uthman, Ali, Khalid, Asma), and the word timings did not show it. Measure whether there is sound at the title. The four titles were recorded alone, for about 13 credits each, and joined to the start.
+- The account runs five jobs at a time. More than that can fail with "Too many concurrent requests" and no audio. Only then send the section again.
 - The same tool on a finished mix is a real check, but costs about 5.5 credits per second, almost as much as the narration. Its estimate was wrong: it said 22 and charged 355. Do not use it on whole stories.
 - `creative_execute_sandbox` has `ffmpeg` and the Python libraries above, so mixing can also be done there.
 - `creative_get_available_assets` gives download links that expire after a few hours. These copies are mono. The stereo originals stay in the flow.
