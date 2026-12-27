@@ -207,7 +207,7 @@ People came and praised him. He said he only wished to come out even, with nothi
 
 Then he sent his son to Aishah. "Do not say the Commander of the Believers," he told him, "for today I am not their commander. Say that Umar asks permission to be buried beside his two companions." She had kept that place for herself. She wept and gave it to him.[^bukhari-3700]
 
-He had wanted to end the Prophet's ﷺ life. He ended his own lying next to him. If you ever think that somebody is too far gone to change, remember Umar.
+He had wanted to end the life of the Prophet ﷺ. He ended his own lying next to him. If you ever think that somebody is too far gone to change, remember Umar.
 
 May Allah be pleased with him.
 

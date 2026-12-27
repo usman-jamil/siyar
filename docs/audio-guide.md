@@ -22,6 +22,7 @@ Do not change a voice without asking.
 - One passage is finished in both languages as a trial: "Before Islam" from Asma's story.
 - All 11 Urdu translations are in `contents/ur`. Their `status` still says they await proofreading.
 - Abu Bakr is first. Both covers and both full stories are recorded and in `contents/`: the English story is 12 min 56 s, the Urdu 16 min 40 s. The owner has listened to them and approved them.
+- Umar is next. Both covers are recorded and in `contents/`: 45 s in English, 50 s in Urdu. The owner has approved them. Both story scripts are approved too, and recording them is estimated at 14,900 credits.
 
 ## Before recording a story
 
@@ -115,7 +116,7 @@ New sounds: `eleven_text_to_sound_v3`, one clear sound per prompt, no words abou
 
 ## Mixing
 
-`docs/audio-mix-story.py` mixes a full story from its script, so no times are typed by hand. The notes at the top say how to run it. It also writes the caption times, and reports silences that are not silent and places where the background comes close to the voice. In the ElevenLabs sandbox use `size: large`: the normal size ran out of memory on the Urdu story.
+`docs/audio-mix-story.py` mixes a full story or a cover from its script, so no times are typed by hand. The notes at the top say how to run it. It also writes the caption times, and reports silences that are not silent and places where the background comes close to the voice. In the ElevenLabs sandbox use `size: large`: the normal size ran out of memory on the Urdu story.
 
 `docs/audio-mix-example.py` is the older script that made the approved Urdu trial. Its times belong to that one passage.
 
@@ -125,7 +126,7 @@ New sounds: `eleven_text_to_sound_v3`, one clear sound per prompt, no words abou
 - The battle starts just before its sentence. The crowd starts 1.3 seconds before its sentence and stops at once when it ends.
 - After the battle, wait about two seconds in full silence.
 
-Record one section (`##` heading) at a time, the title together with the first. The mixer joins them.
+Record one section (`##` or `###` heading) at a time, the title together with the first. The mixer joins them.
 
 ## Working with the ElevenLabs connector
 

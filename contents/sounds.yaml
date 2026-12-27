@@ -81,3 +81,9 @@ pen:
   loop: true
   lufs: -31
   node: AAHomt5mvSqjxa1GJAFZ
+gate:
+  prompt: Heavy old wooden city gate slowly pushed open, low creak of wood and iron hinges
+  seconds: 5
+  loop: false
+  lufs: -27
+  node: ypJ1MFPWYleMRzOl2jHb

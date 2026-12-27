@@ -1,4 +1,4 @@
-"""Mix a full story from its recorded sections, following the marks in its script.
+"""Mix a full story or a cover from its recorded sections, following the marks in its script.
 
 Step 1, on this computer, needs only Python:
   python3 docs/audio-mix-story.py plan <script.story.md> <words-dir> <lang> > plan.json
@@ -9,7 +9,7 @@ Step 2, needs ffmpeg, numpy, soundfile and pyloudnorm (the ElevenLabs sandbox ha
   python3 audio-mix-story.py mix plan.json <in-dir> <out.wav> <times.json>
   <in-dir> holds v1.mp3, v2.mp3 ... and one mp3 for every sound, such as market.mp3
 
-The title and the first "##" section are recorded together. Every other section is one recording.
+The title and the first "##" section are recorded together. Every other "##" or "###" section is one recording.
 Levels are those of contents/sounds.yaml. See docs/audio-guide.md.
 """
 import json, re, sys
@@ -20,8 +20,9 @@ QUOTES = "\"“”"
 
 def plan(script, words_dir, lang):
     text = open(script, encoding="utf-8").read().split("---", 2)[2]
-    parts = re.split(r"\n(?=## )", text)
-    parts = [parts[0] + "\n\n" + parts[1]] + parts[2:]
+    parts = re.split(r"\n(?=###? )", text)
+    # A cover has no headings and is one recording.
+    parts = [parts[0] + "\n\n" + parts[1]] + parts[2:] if len(parts) > 1 else parts
     words, cues, blocks, quotes, whispers = [], [], [], [], []
     for s, part in enumerate(parts):
         said = json.load(open(f"{words_dir}/{lang}{s + 1}.json", encoding="utf-8"))
@@ -70,11 +71,11 @@ def plan(script, words_dir, lang):
 
 
 LUFS = {"palm-breeze": -34, "desert-wind": -33, "crowd": -28, "battle": -27, "market": -32, "caravan": -31,
-        "cave": -34, "footsteps": -27, "cloth-tear": -26, "sacks": -26, "rumble": -26, "pen": -31}
+        "cave": -34, "footsteps": -27, "cloth-tear": -26, "sacks": -26, "rumble": -26, "pen": -31, "gate": -27}
 # How much a sound is lowered while the narrator speaks.
-UNDER_VOICE = {"footsteps": 0.32, "crowd": 0.56, "sacks": 0.4, "cloth-tear": 0.4, "rumble": 0.4, "battle": 0.7}
+UNDER_VOICE = {"footsteps": 0.32, "crowd": 0.56, "sacks": 0.4, "cloth-tear": 0.4, "rumble": 0.4, "battle": 0.7, "gate": 0.4}
 # Seconds a sound is heard alone before the next word.
-ALONE = {"crowd": 1.3, "footsteps": 1.5, "battle": 1.5, "sacks": 1.8, "cloth-tear": 2.1, "rumble": 5.2}
+ALONE = {"crowd": 1.3, "footsteps": 1.5, "battle": 1.5, "sacks": 1.8, "cloth-tear": 2.1, "rumble": 5.2, "gate": 2.5}
 SR, LEAD, TAIL = 44100, 2.5, 4.5
 
 
