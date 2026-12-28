@@ -4,7 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { paths } from '../src/build.ts';
+import { toCaptions, toSentences } from '../src/captions.ts';
 import { loadSite } from '../src/load.ts';
+import { plainText } from '../src/markdown.ts';
 import { toNarration } from '../src/narration.ts';
 
 type Files = Record<string, string>;
@@ -150,5 +152,64 @@ test('checks a recording script against its story', () => {
 });
 
 test('the real contents are valid', () => {
-  assert.deepEqual(loadSite(paths.contents).errors, []);
+  const { errors, notes } = loadSite(paths.contents);
+  assert.deepEqual(errors, []);
+  // Correcting a story may leave its recording behind. Then make the word times again, or remove the file.
+  assert.deepEqual(
+    notes.filter((n) => n.includes('story.words.json')),
+    [],
+  );
+});
+
+test('subtitles: speech stays with its speaker, and short sentences are joined', () => {
+  assert.deepEqual(
+    toSentences('"Why do you smile, Messenger of Allah?" she asked. He answered her at once, and gently.'),
+    ['"Why do you smile, Messenger of Allah?" she asked.', 'He answered her at once, and gently.'],
+  );
+  assert.deepEqual(toSentences('He came. He sat down beside the well.'), [
+    'He came. He sat down beside the well.',
+  ]);
+});
+
+test('subtitles: a cut never divides an honorific or loses a word', () => {
+  const urdu = `${'یہ ایک لمبا جملہ ہے جو '.repeat(5)}حضرت عمر رضی اللہ عنہ ${'نے اس دن سب کے سامنے فرمایا '.repeat(5)}تھا۔`;
+  const captions = toCaptions(urdu);
+  assert.ok(captions.length > 1);
+  assert.ok(captions.some((c) => c.includes('رضی اللہ عنہ')));
+  assert.equal(captions.join(' '), urdu);
+});
+
+test('subtitles of the real stories keep every word and rise in time', () => {
+  const { stories } = loadSite(paths.contents);
+  for (const story of [...stories.en, ...stories.ur]) {
+    story.blocks.forEach((block, i) =>
+      assert.equal(
+        story.captions[i]!.map((c) => c.text).join(' '),
+        plainText(block.c).replace(/\s+/g, ' ').trim(),
+        `${story.lang}/${story.slug} block ${i}`,
+      ),
+    );
+    const captions = story.captions.flat();
+    const times = captions.flatMap((c) => (c.at === undefined ? [] : [c.at]));
+    assert.ok(times.every((t, i) => i === 0 || t > times[i - 1]!));
+  }
+});
+
+test('subtitles without word times are spread by length, and wrong word times are reported', () => {
+  const files = {
+    'en/a.md': english('a'),
+    'ur/a.md': urdu('a'),
+    'en/audio/a/story.mp3': '',
+    'en/audio/a/story.times.json': '[1, 3]',
+  };
+  assert.equal(site(files).stories.en[0]!.captions[1]![0]!.at, 3);
+  // "The Prophet ﷺ spoke." is spoken as seven words.
+  const right = site({ ...files, 'en/audio/a/story.words.json': '[[1], [3, 4, 5, 6, 7, 8, 9, 10, 11]]' });
+  assert.deepEqual(
+    right.notes.filter((n) => n.includes('words')),
+    [],
+  );
+  const wrong = site({ ...files, 'en/audio/a/story.words.json': '[[1], [3, 4]]' });
+  assert.deepEqual(wrong.errors, []);
+  assert.ok(wrong.notes.some((n) => n.includes('story.words.json') && n.includes('paragraph 2')));
 });

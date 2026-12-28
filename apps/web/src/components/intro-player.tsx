@@ -53,7 +53,7 @@ const IntroPlayer = ({ story, onClose }: { story: StoryCard; onClose: () => void
 
   useEffect(() => {
     const stopWind = src ? () => {} : startWind();
-    const stop = narrate({
+    const narrator = narrate({
       lang,
       lines: story.intro,
       src,
@@ -67,7 +67,7 @@ const IntroPlayer = ({ story, onClose }: { story: StoryCard; onClose: () => void
       },
     });
     return () => {
-      stop();
+      narrator.stop();
       stopWind();
     };
   }, [lang, src, story]);

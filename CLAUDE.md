@@ -62,12 +62,13 @@ contents/en/<slug>.md          source of facts, references, order and banner
 contents/ur/<slug>.md          Urdu name, tagline, intro, and the translation when it exists
 contents/<lang>/<slug>.cover.md  marked-up recording script of the intro. <slug>.story.md: the same for the story
 contents/sounds.yaml           background sounds the scripts may use
-contents/<lang>/audio/<slug>/  intro.mp3, story.mp3 (optional; ogg and wav also work)
+contents/<lang>/audio/<slug>/  intro.mp3, story.mp3 (optional; ogg and wav also work), and their times
 
 packages/content/              project "content". Runs in Node only
   src/types.ts                 the contract between the scripts and the site. Start here
   src/markdown.ts              Markdown -> Block[] and Inline[]
   src/load.ts                  reads, checks and combines both languages
+  src/captions.ts              splits paragraphs into subtitles
   src/build.ts                 writes packages/content/dist, copies audio
   src/narration.ts             text for recording
   src/script.ts                reads and checks the recording scripts
@@ -80,6 +81,9 @@ packages/scenes/               project "scenes". Cover drawings
   src/gradients.tsx            useLinearGradient, useGlow
   src/helpers.tsx              random(seed), repeat, each, round
   src/scenes/<slug>.tsx        one drawing per story
+  src/chapters/<slug>.tsx      pictures inside a story, by section and paragraph. index.ts lists and loads them
+  src/stage.tsx                Land, Room, FirstMosque: the settings for those pictures
+  src/props.tsx                Lamp, Page, Saddle, Fort, Town ...: the objects in them
   src/scenes.css               mirroring for Urdu, and all movement
 
 apps/web/                      project "web"
@@ -154,6 +158,14 @@ Dependencies go one way: `web` uses `scenes` and `content`. Those two use nothin
 - Movement: give a group the class `drift`, `sway`, `flick`, `bob`, `wave`, `pulse`, `tide`, `tide2` or `dust`. It runs only inside an element with the class `live`, in 5-second loops. A CSS animation replaces the `transform` attribute, so put the class on an inner `<g>` when the outer one has a `transform`.
 - Check the period. The Companions lived in the late 6th and 7th centuries. The Dome of the Rock, minarets and curved Ottoman swords came later.
 
+### Draw the pictures inside a story
+
+- Each story has its pictures in `packages/scenes/src/chapters/<slug>.tsx`, as `scenes`. A key such as `'3.5'` is section 3, paragraph 5. List the same keys in `chapters/index.ts`, in order. It loads the drawings only with their story, so never import a chapter file from anywhere else.
+- The rules for covers apply. Start with `Land`, `Room` or `FirstMosque` from `stage.tsx`, then add objects from `props.tsx` and `primitives.tsx`.
+- Paragraph 0 is the picture of a section, and every section needs one. The reading page shows it above the heading. Other keys appear only in the listening mode, when the voice reaches that paragraph, so check them when paragraphs are added or removed.
+- Only the lower part of the drawing is sure to be seen on wide screens. Keep the subject below y = 350, and small things above y = 850, because the listening mode fades out at the bottom.
+- Beds, cloaks and armour are drawn folded or flat, so that nobody seems to lie under them.
+
 ### Change interface text
 
 Edit both languages in `src/i18n.ts`. The type of `en` is taken from `ur`, so a missing key is a type error.
@@ -194,6 +206,10 @@ Put the file in `contents/<lang>/audio/<slug>/`. The build finds it. No code cha
 - Sound must start from a click, or browsers block it.
 - Only one voice at a time. Playing an introduction stops the story.
 - Captions follow `intro.times.json` or `story.times.json` beside the recording: the second each line starts, one per intro line or story block. Without that file they are matched by word count, which drifts by seconds when there are pauses. A new recording or mix needs new times.
+
+- The listening mode (`listening-mode.tsx`) shows one sentence at a time, only in the language of the page. The owner decided not to mix languages.
+- `story.words.json` gives each sentence its time. After a new mix, make it again together with `story.times.json`.
+- The paragraph where a listener stopped is kept in `localStorage` on their device. Nothing else is stored, and nothing is sent.
 
 ## Easy to get wrong
 

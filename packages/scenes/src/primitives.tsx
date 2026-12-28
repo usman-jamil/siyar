@@ -414,6 +414,27 @@ export const Ship = ({
   );
 };
 
+/** A strip of sea. Give it the class "tide" or "tide2", and stack several. */
+export const Wave = ({
+  y,
+  height,
+  color,
+  className,
+}: {
+  y: number;
+  height: number;
+  color: string;
+  className: string;
+}) => {
+  return (
+    <path
+      className={className}
+      d={`M-60 ${y}${`q30 ${-height} 60 0t60 0`.repeat(14)}V920H-60Z`}
+      fill={color}
+    />
+  );
+};
+
 export const Rocks = ({
   seed,
   count,

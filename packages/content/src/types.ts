@@ -22,6 +22,13 @@ export type StoryAudio = {
   storyTimes?: number[];
 };
 
+/** One subtitle: about a sentence, in the language that is spoken. */
+export type Caption = {
+  text: string;
+  /** Second in the recording at which it is spoken. Missing without a recording. */
+  at?: number;
+};
+
 /** What the home page needs. */
 export type StoryCard = {
   slug: string;
@@ -53,5 +60,7 @@ export type Story = StoryCard & {
   facts: { key: 'tribe' | 'born' | 'acceptedIslam' | 'died'; value: string }[];
   timeline: { year: string; event: string }[];
   blocks: Block[];
+  /** Subtitles for the listening mode, one list for each block. */
+  captions: Caption[][];
   references: Inline[][];
 };

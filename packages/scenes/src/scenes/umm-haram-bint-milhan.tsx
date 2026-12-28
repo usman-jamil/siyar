@@ -1,25 +1,5 @@
 import { repeat } from '../helpers.tsx';
-import { Clouds, Halo, Ship, Sky } from '../primitives.tsx';
-
-const Wave = ({
-  y,
-  height,
-  color,
-  className,
-}: {
-  y: number;
-  height: number;
-  color: string;
-  className: string;
-}) => {
-  return (
-    <path
-      className={className}
-      d={`M-60 ${y}${`q30 ${-height} 60 0t60 0`.repeat(14)}V920H-60Z`}
-      fill={color}
-    />
-  );
-};
+import { Clouds, Halo, Ship, Sky, Wave } from '../primitives.tsx';
 
 export const UmmHaramBintMilhan = () => {
   return (

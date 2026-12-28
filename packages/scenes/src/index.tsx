@@ -1,4 +1,5 @@
-import type { ComponentType } from 'react';
+import { use, type ComponentType } from 'react';
+import { chapters } from './chapters/index.ts';
 import { AbuBakrAlSiddiq } from './scenes/abu-bakr-al-siddiq.tsx';
 import { AlKhansa } from './scenes/al-khansa.tsx';
 import { AliIbnAbiTalib } from './scenes/ali-ibn-abi-talib.tsx';
@@ -37,6 +38,43 @@ export const Scene = ({ slug }: { slug: string }) => {
   if (!Drawing) return null;
   return (
     <svg className="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      <Drawing />
+    </svg>
+  );
+};
+
+/** Which picture belongs to a block of the story. `starts` holds the block number of every heading. */
+export const chapterSceneAt = (slug: string, starts: number[], block: number): string | undefined =>
+  chapters[slug]?.at.findLast((key) => {
+    const [section = 0, paragraph = 0] = key.split('.').map(Number);
+    return (starts[section - 1] ?? Infinity) + paragraph <= block;
+  });
+
+/** The picture that opens a section, if it has one. */
+export const sectionScene = (slug: string, section: number): string | undefined =>
+  chapters[slug]?.at.find((key) => key === `${section}.0`);
+
+type Drawings = Awaited<ReturnType<NonNullable<(typeof chapters)[string]>['load']>>;
+
+// `use` needs the same promise on every render.
+const requested = new Map<string, Promise<Drawings>>();
+/** Call it early, so that a story and its pictures are fetched at the same time. */
+export const loadChapterScenes = (slug: string): Promise<Drawings> => {
+  let drawings = requested.get(slug);
+  if (!drawings) {
+    // A story is still worth reading when its pictures cannot be loaded.
+    drawings = chapters[slug]?.load().catch(() => ({})) ?? Promise.resolve({});
+    requested.set(slug, drawings);
+  }
+  return drawings;
+};
+
+/** Where the frame is wider than the drawing, sky is cut off and never the ground, where the objects are. */
+export const ChapterScene = ({ slug, name }: { slug: string; name: string }) => {
+  const Drawing = use(loadChapterScenes(slug))[name];
+  if (!Drawing) return null;
+  return (
+    <svg className="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
       <Drawing />
     </svg>
   );

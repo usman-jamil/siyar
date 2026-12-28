@@ -14,6 +14,20 @@ export type Narration = {
   pause: number;
   onLine: (index: number) => void;
   onEnd: () => void;
+  /** The line to begin with. */
+  from?: number;
+  /** How fast to play. 1 is as recorded. */
+  speed?: number;
+};
+
+export type Narrator = {
+  /** Ends it for good. */
+  stop: () => void;
+  pause: () => void;
+  resume: () => void;
+  /** Goes to the start of a line. A paused narrator stays paused. */
+  seek: (line: number) => void;
+  setSpeed: (speed: number) => void;
 };
 
 /** Captions fade in, so they start slightly before the voice. */
@@ -44,65 +58,134 @@ const speak = (text: string, voice: SpeechSynthesisVoice, rate: number) =>
     speechSynthesis.speak(utterance);
   });
 
-/** Starts reading and returns a function that stops it. Call it from a click, or browsers will block the sound. */
-export const narrate = ({ lang, lines, src, times, rate, pause, onLine, onEnd }: Narration): (() => void) => {
+/** Starts reading. Call it from a click, or browsers will block the sound. */
+export const narrate = ({
+  lang,
+  lines,
+  src,
+  times,
+  rate,
+  pause,
+  onLine,
+  onEnd,
+  from = 0,
+  speed = 1,
+}: Narration): Narrator => {
   let active = true;
+  let paused = false;
+  let current = -1;
   let audio: HTMLAudioElement | undefined;
+  /** Every start of the browser voice gets a number, so that an older one knows it is no longer wanted. */
+  let run = 0;
 
+  const show = (index: number) => {
+    if (index !== current) onLine((current = index));
+  };
   const finish = () => {
     if (!active) return;
     active = false;
     onEnd();
   };
+  const silence = () => {
+    run++;
+    if ('speechSynthesis' in globalThis) speechSynthesis.cancel();
+  };
 
-  const readAloud = async () => {
+  const readAloud = async (start: number) => {
+    const mine = ++run;
+    const wanted = () => active && mine === run;
     const voice = pickVoice(lang);
     let hasVoice = voice !== undefined;
     for (const [i, line] of lines.entries()) {
-      if (!active) return;
-      onLine(i);
+      if (i < start) continue;
+      if (!wanted()) return;
+      show(i);
       const started = Date.now();
-      if (hasVoice && voice) hasVoice = await speak(spoken(line, lang), voice, rate);
+      if (hasVoice && voice) hasVoice = await speak(spoken(line, lang), voice, rate * speed);
+      if (!wanted()) return;
       // Without a voice the captions still move on, at reading speed.
-      if (!hasVoice) await sleep(Math.max(0, 1300 + words(line) * 330 - (Date.now() - started)));
-      await sleep(pause);
+      if (!hasVoice) await sleep(Math.max(0, (1300 + words(line) * 330) / speed - (Date.now() - started)));
+      await sleep(pause / speed);
     }
-    finish();
+    if (wanted()) finish();
+  };
+
+  // Without times, captions follow the recording by length: a line with twice the words gets twice the time.
+  const weights = lines.map((line) => words(line) + 3);
+  const total = weights.reduce((a, b) => a + b, 0);
+  const lineAt = (seconds: number, duration: number) => {
+    if (times)
+      return Math.max(
+        0,
+        times.findLastIndex((time) => time <= seconds + CAPTION_LEAD),
+      );
+    let left = (seconds / duration) * total;
+    const found = weights.findIndex((w) => (left -= w) < 0);
+    return found < 0 ? lines.length - 1 : found;
+  };
+  const startOf = (line: number, duration: number) =>
+    times?.[line] ?? (weights.slice(0, line).reduce((a, b) => a + b, 0) / total) * (duration || 0);
+
+  const fallBack = () => {
+    // A pause also ends an unfinished play(), and is no reason to change the voice.
+    if (!active || paused || !audio) return;
+    audio = undefined;
+    void readAloud(Math.max(0, current));
   };
 
   const playRecording = (address: string) => {
-    // Without times, captions follow the recording by length: a line with twice the words gets twice the time.
-    const weights = lines.map((line) => words(line) + 3);
-    const total = weights.reduce((a, b) => a + b, 0);
-    let current = -1;
-    audio = new Audio(address);
-    audio.ontimeupdate = () => {
-      if (!active || !audio?.duration) return;
-      let index: number;
-      if (times) {
-        const now = audio.currentTime + CAPTION_LEAD;
-        index = Math.max(
-          0,
-          times.findLastIndex((time) => time <= now),
-        );
-      } else {
-        let left = (audio.currentTime / audio.duration) * total;
-        const found = weights.findIndex((w) => (left -= w) < 0);
-        index = found < 0 ? lines.length - 1 : found;
-      }
-      if (index !== current) onLine((current = index));
+    const recording = new Audio(address);
+    audio = recording;
+    recording.playbackRate = speed;
+    recording.ontimeupdate = () => {
+      if (active && audio === recording && recording.duration && !recording.seeking)
+        show(lineAt(recording.currentTime, recording.duration));
     };
-    audio.onended = finish;
-    audio.play().catch(() => active && void readAloud());
+    recording.onended = finish;
+    if (from > 0) {
+      show(from);
+      if (times) recording.currentTime = startOf(from, 0);
+      else
+        recording.onloadedmetadata = () => {
+          recording.currentTime = startOf(from, recording.duration);
+        };
+    }
+    recording.play().catch(fallBack);
   };
 
   if (src) playRecording(src);
-  else void readAloud();
+  else void readAloud(from);
 
-  return () => {
-    active = false;
-    audio?.pause();
-    if ('speechSynthesis' in globalThis) speechSynthesis.cancel();
+  return {
+    stop: () => {
+      active = false;
+      audio?.pause();
+      silence();
+    },
+    pause: () => {
+      paused = true;
+      if (audio) audio.pause();
+      else silence();
+    },
+    resume: () => {
+      if (!active || !paused) return;
+      paused = false;
+      if (audio) audio.play().catch(fallBack);
+      else void readAloud(Math.max(0, current));
+    },
+    seek: (line) => {
+      if (!active) return;
+      show(line);
+      if (audio) audio.currentTime = startOf(line, audio.duration);
+      else {
+        silence();
+        if (!paused) void readAloud(line);
+      }
+    },
+    setSpeed: (value) => {
+      speed = value;
+      if (audio) audio.playbackRate = value;
+    },
   };
 };
 

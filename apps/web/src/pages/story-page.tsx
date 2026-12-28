@@ -1,10 +1,11 @@
 import type { Story } from '@siyar/content/types';
-import { Scene } from '@siyar/scenes';
-import { use, useEffect, useRef, useState } from 'react';
+import { ChapterScene, loadChapterScenes, Scene, sectionScene } from '@siyar/scenes';
+import { Fragment, use, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router';
-import { mediaUrl, narrate } from '../audio/narrate.ts';
-import { PauseIcon, PlayIcon } from '../components/icons.tsx';
+import { mediaUrl, narrate, type Narrator } from '../audio/narrate.ts';
+import { PauseIcon, PlayIcon, ScreenIcon } from '../components/icons.tsx';
 import { PlayIntroButton, useIntro } from '../components/intro-player.tsx';
+import { ListeningMode, savedPlace } from '../components/listening-mode.tsx';
 import { PageMeta } from '../components/page-meta.tsx';
 import { RichText, toPlainText } from '../components/rich-text.tsx';
 import { loadStory } from '../content.ts';
@@ -15,6 +16,7 @@ export const StoryPage = () => {
   const { lang } = useLang();
   const { slug = '' } = useParams();
   const loading = loadStory(lang, slug);
+  if (loading) void loadChapterScenes(slug);
   return loading ? <LoadedStory key={`${lang}/${slug}`} loading={loading} /> : <NotFoundPage />;
 };
 
@@ -22,6 +24,8 @@ const LoadedStory = ({ loading }: { loading: Promise<Story> }) => {
   const { lang, t } = useLang();
   const story = use(loading);
   const reader = useStoryReader(story);
+  const [listeningFrom, setListeningFrom] = useState<number | null>(null);
+  const sections = story.blocks.flatMap((block, i) => (block.t === 'p' ? [] : [i]));
   const Heading = { h2: 'h2', h3: 'h3', p: 'p' } as const;
 
   return (
@@ -38,6 +42,18 @@ const LoadedStory = ({ loading }: { loading: Promise<Story> }) => {
               {reader.reading ? <PauseIcon /> : <PlayIcon />}
               {reader.reading ? t.stop : t.listen}
             </button>
+            <button
+              type="button"
+              className="button quiet"
+              onClick={() => {
+                // Whoever is already listening goes on from the same paragraph.
+                setListeningFrom(reader.reading ? Math.max(0, reader.line) : savedPlace(story));
+                reader.stop();
+              }}
+            >
+              <ScreenIcon />
+              {t.listeningMode}
+            </button>
           </div>
         </div>
       </div>
@@ -51,14 +67,21 @@ const LoadedStory = ({ loading }: { loading: Promise<Story> }) => {
           )}
           {story.blocks.map((block, i) => {
             const Tag = Heading[block.t];
+            const scene = block.t === 'p' ? undefined : sectionScene(story.slug, sections.indexOf(i) + 1);
             return (
-              <Tag
-                key={i}
-                ref={i === reader.line ? reader.follow : undefined}
-                className={i === reader.line ? 'reading' : undefined}
-              >
-                <RichText nodes={block.c} />
-              </Tag>
+              <Fragment key={i}>
+                {scene !== undefined && (
+                  <div className="section-scene">
+                    <ChapterScene slug={story.slug} name={scene} />
+                  </div>
+                )}
+                <Tag
+                  ref={i === reader.line ? reader.follow : undefined}
+                  className={i === reader.line ? 'reading' : undefined}
+                >
+                  <RichText nodes={block.c} />
+                </Tag>
+              </Fragment>
             );
           })}
         </article>
@@ -102,6 +125,14 @@ const LoadedStory = ({ loading }: { loading: Promise<Story> }) => {
           </ol>
         </div>
       </section>
+      {listeningFrom !== null && (
+        <ListeningMode
+          story={story}
+          sections={sections}
+          from={listeningFrom}
+          onClose={() => setListeningFrom(null)}
+        />
+      )}
     </main>
   );
 };
@@ -110,19 +141,19 @@ const LoadedStory = ({ loading }: { loading: Promise<Story> }) => {
 const useStoryReader = (story: Story) => {
   const [line, setLine] = useState(-1);
   const [reading, setReading] = useState(false);
-  const stop = useRef<(() => void) | null>(null);
+  const narrator = useRef<Narrator | null>(null);
   const intro = useIntro();
 
   const end = () => {
-    stop.current?.();
-    stop.current = null;
+    narrator.current?.stop();
+    narrator.current = null;
     setReading(false);
     setLine(-1);
   };
 
   const start = () => {
     setReading(true);
-    stop.current = narrate({
+    narrator.current = narrate({
       lang: story.bodyLang,
       lines: story.blocks.map((block) => toPlainText(block.c)),
       src: mediaUrl(story.audio.story),
@@ -144,14 +175,15 @@ const useStoryReader = (story: Story) => {
     }
   }
   useEffect(() => {
-    if (intro.playing) stop.current?.();
+    if (intro.playing) narrator.current?.stop();
   }, [intro.playing]);
 
-  useEffect(() => () => stop.current?.(), []);
+  useEffect(() => () => narrator.current?.stop(), []);
 
   return {
     line,
     reading,
+    stop: end,
     toggle: () => (reading ? end() : start()),
     follow: (element: HTMLElement | null) => element?.scrollIntoView({ block: 'center', behavior: 'smooth' }),
   };

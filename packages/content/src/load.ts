@@ -1,10 +1,11 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse as parseYaml } from 'yaml';
+import { toCaptions } from './captions.ts';
 import { definitionToInline, parseBody, plainText, toBlocks } from './markdown.ts';
-import { toNarration } from './narration.ts';
+import { toNarration, toSpoken } from './narration.ts';
 import { checkScript, findDifference, scriptOf } from './script.ts';
-import type { Block, Catalogue, Inline, Lang, Story, StoryAudio, StoryCard } from './types.ts';
+import type { Block, Caption, Catalogue, Inline, Lang, Story, StoryAudio, StoryCard } from './types.ts';
 import { LANGS } from './types.ts';
 
 /** A calm narrator. Used to work out listening time. */
@@ -103,6 +104,32 @@ export const loadSite = (contentsDir: string): Site => {
     return undefined;
   };
 
+  /** `story.words.json` beside a recording: the start of every word, one list for each heading or paragraph. */
+  const readWordTimes = (path: string, lang: Lang, blocks: Block[], starts: number[] | undefined) => {
+    const file = join(contentsDir, path);
+    if (!existsSync(file)) return undefined;
+    try {
+      const times: unknown = JSON.parse(readFileSync(file, 'utf8'));
+      const wrong = blocks.findIndex((block, i) => {
+        const list: unknown = Array.isArray(times) ? times[i] : undefined;
+        return !(
+          Array.isArray(list) &&
+          list.length === countWords(plainText(block.c), lang) &&
+          list.every((t, n) => typeof t === 'number' && t >= 0 && (n === 0 || t >= list[n - 1])) &&
+          (!starts || Math.abs(list[0] - (starts[i] ?? 0)) < 0.05)
+        );
+      });
+      if (wrong < 0) return times as number[][];
+      // The words on the page may be corrected before the recording is, so this does not stop the build.
+      notes.push(
+        `contents/${path}: does not fit paragraph ${wrong + 1}. Subtitles are timed by length until it is made again.`,
+      );
+    } catch (error) {
+      errors.push(`contents/${path}: ${error instanceof Error ? error.message : String(error)}`);
+    }
+    return undefined;
+  };
+
   const findAudio = (lang: Lang, slug: string, lines: { intro: number; story: number }): StoryAudio => {
     const found: StoryAudio = {};
     for (const kind of ['intro', 'story'] as const)
@@ -193,6 +220,7 @@ export const loadSite = (contentsDir: string): Site => {
         ? events.map((e) => ({ year: String(at(e, 'year')), event: String(at(e, 'event')) }))
         : [],
       blocks,
+      captions: [],
       references,
     };
   };
@@ -246,6 +274,20 @@ export const loadSite = (contentsDir: string): Site => {
     catalogues[lang] = { stories: stories[lang].map(toCard), latest };
   }
 
+  for (const lang of LANGS)
+    for (const story of stories[lang]) {
+      const { story: recording, storyTimes: starts } = story.audio;
+      const words =
+        recording && story.bodyLang === lang
+          ? readWordTimes(`${lang}/audio/${story.slug}/story.words.json`, lang, story.blocks, starts)
+          : undefined;
+      story.captions = story.blocks.map((block, i) => {
+        const captions: Caption[] = toCaptions(plainText(block.c)).map((text) => ({ text }));
+        if (starts) addTimes(captions, lang, starts[i] ?? 0, starts[i + 1], words?.[i]);
+        return captions;
+      });
+    }
+
   const soundsPath = join(contentsDir, 'sounds.yaml');
   const sounds = new Set(
     existsSync(soundsPath) ? Object.keys(parseYaml(readFileSync(soundsPath, 'utf8')) as object) : [],
@@ -274,6 +316,29 @@ export const loadSite = (contentsDir: string): Site => {
     }
   }
   return { catalogues, stories, audio, errors: [...new Set(errors)], notes: [...new Set(notes)] };
+};
+
+/** Counted as the voice says them: ﷺ is one sign, but several words. */
+const countWords = (text: string, lang: Lang) => toSpoken(text, lang).split(' ').filter(Boolean).length;
+
+/** Without word times, a caption gets the share of the paragraph that its length suggests. */
+const addTimes = (
+  captions: Caption[],
+  lang: Lang,
+  start: number,
+  end: number | undefined,
+  words?: number[],
+) => {
+  const total = captions.reduce((sum, c) => sum + c.text.length, 0);
+  // The last paragraph has no next one. A narrator says about 14 letters a second.
+  const span = (end ?? start + total / 14) - start;
+  let letters = 0;
+  let word = 0;
+  for (const caption of captions) {
+    caption.at = words?.[word] ?? Math.round((start + (span * letters) / total) * 100) / 100;
+    letters += caption.text.length;
+    word += countWords(caption.text, lang);
+  }
 };
 
 const toCard = ({ slug, category, name, tagline, intro, minutes, audio }: Story): StoryCard => ({

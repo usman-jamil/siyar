@@ -6,8 +6,9 @@ Step 1, on this computer, needs only Python:
   [{"text": "Abu", "start": 0.1, "end": 0.3}, ...]
 
 Step 2, needs ffmpeg, numpy, soundfile and pyloudnorm (the ElevenLabs sandbox has them):
-  python3 audio-mix-story.py mix plan.json <in-dir> <out.wav> <times.json>
+  python3 audio-mix-story.py mix plan.json <in-dir> <out.wav> <times.json> [<words.json>]
   <in-dir> holds v1.mp3, v2.mp3 ... and one mp3 for every sound, such as market.mp3
+  <words.json> gets the start of every word, one list per heading or paragraph. Subtitles need it. Only for stories
 
 The title and the first "##" section are recorded together. Every other "##" or "###" section is one recording.
 Levels are those of contents/sounds.yaml. See docs/audio-guide.md.
@@ -66,6 +67,7 @@ def plan(script, words_dir, lang):
         "cues": [{"before": at(c["word"] - 1), "after": at(c["word"]), "do": c["do"]} for c in cues],
         "blocks": [at(i) for i in blocks],
         "quotes": [at(i) for i in quotes],
+        "words": [[at(i) for i in range(a, b)] for a, b in zip(blocks, blocks[1:] + [len(words)])],
         "whisper": [at(whispers[0]), at(whispers[-1])] if whispers else None,
     }
 
@@ -80,7 +82,7 @@ ALONE = {"crowd": 1.3, "footsteps": 1.5, "battle": 1.5, "sacks": 1.8, "cloth-tea
 SR, LEAD, TAIL = 44100, 2.5, 4.5
 
 
-def mix(plan, folder, out, times_out):
+def mix(plan, folder, out, times_out, words_out=None):
     import subprocess
     import numpy as np, pyloudnorm as pyln, soundfile as sf
 
@@ -267,6 +269,9 @@ def mix(plan, folder, out, times_out):
     full = level(line[:, None] + bed, -16)
     sf.write(out, full, SR, subtype="FLOAT")
     json.dump([round(moved(glob(b)[0]), 2) for b in plan["blocks"]], open(times_out, "w"))
+    if words_out:
+        json.dump([[round(moved(glob(w)[0]), 2) for w in b] for b in plan["words"]], open(words_out, "w"),
+                  separators=(",", ":"))
     print(f"length {length:.1f}s, peak {np.abs(full).max():.2f}, {len(silences)} silences checked")
 
 
@@ -285,4 +290,4 @@ if __name__ == "__main__":
             x = sf.read(f"{sys.argv[3]}/{name}.wav", always_2d=True)[0]
             SOUND[name] = x * 10 ** ((LUFS[name] - pyln.Meter(SR).integrated_loudness(x)) / 20)
             CLIP[name] = len(x) / SR
-        mix(data, *sys.argv[3:6])
+        mix(data, *sys.argv[3:7])

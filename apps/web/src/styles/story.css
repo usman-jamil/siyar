@@ -126,3 +126,19 @@
     display: none;
   }
 }
+/* The picture that opens a section. */
+.section-scene {
+  position: relative;
+  aspect-ratio: 2 / 1;
+  max-width: 66ch;
+  margin-block: 2.4em 0;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--panel);
+}
+.section-scene:first-child {
+  margin-block-start: 0;
+}
+.section-scene + :is(h2, h3) {
+  margin-block-start: 1em;
+}
