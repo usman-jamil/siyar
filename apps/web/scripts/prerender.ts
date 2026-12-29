@@ -27,6 +27,8 @@ const page = async (path: string) => {
     .replace('<!--app-->', () => html.slice(head.length));
 };
 
+for (const { lang, slug } of server.missingShareImages)
+  console.warn(`No link preview for ${lang}/${slug}. Run: npx nx share-images web`);
 for (const path of server.pages) save(join(site, path, 'index.html'), await page(path));
 save(join(site, '404.html'), await page('/404'));
 save(

@@ -3,10 +3,12 @@ import { createContext, use } from 'react';
 
 const ur = {
   dir: 'rtl',
-  description: 'صحابہ کرام اور صحابیات کی زندگی کی کہانیاں، اردو اور انگریزی میں، مکمل حوالوں کے ساتھ۔',
+  description:
+    'صحابہ کرام، صحابیات اور بعد کے اہلِ علم کی زندگی کی کہانیاں، اردو اور انگریزی میں، مکمل حوالوں کے ساتھ۔',
   latest: 'تازہ ترین کہانیاں',
   men: 'صحابہ کرام',
   women: 'صحابیات',
+  scholars: 'اہلِ علم',
   minutes: (n: number) => `${n} منٹ`,
   playIntro: 'تعارف سنیں',
   intro: 'تعارف',
@@ -35,19 +37,23 @@ const ur = {
   goHome: 'تمام کہانیاں دیکھیں',
   loading: 'کہانی کھل رہی ہے',
   failed: 'کہانی نہیں کھل سکی۔ صفحہ دوبارہ کھولیں۔',
-  facts: { tribe: 'قبیلہ', born: 'پیدائش', acceptedIslam: 'قبولِ اسلام', died: 'وفات' } as Record<
-    Story['facts'][number]['key'],
-    string
-  >,
+  facts: {
+    tribe: 'قبیلہ',
+    knownFor: 'وجہِ شہرت',
+    born: 'پیدائش',
+    acceptedIslam: 'قبولِ اسلام',
+    died: 'وفات',
+  } as Record<Story['facts'][number]['key'], string>,
 };
 
 const en: typeof ur = {
   dir: 'ltr',
   description:
-    'Life stories of the men and women who were Companions of the Prophet, in Urdu and English, with full references.',
+    'Life stories of the men and women who were Companions of the Prophet, and of later scholars, in Urdu and English, with full references.',
   latest: 'Latest stories',
   men: 'The men',
   women: 'The women',
+  scholars: 'Scholars',
   minutes: (n) => `${n} minutes`,
   playIntro: 'Play introduction',
   intro: 'Introduction',
@@ -77,7 +83,13 @@ const en: typeof ur = {
   goHome: 'See all stories',
   loading: 'Opening the story',
   failed: 'The story could not be opened. Please reload the page.',
-  facts: { tribe: 'Tribe', born: 'Born', acceptedIslam: 'Accepted Islam', died: 'Died' },
+  facts: {
+    tribe: 'Tribe',
+    knownFor: 'Known for',
+    born: 'Born',
+    acceptedIslam: 'Accepted Islam',
+    died: 'Died',
+  },
 };
 
 export const strings = { ur, en };

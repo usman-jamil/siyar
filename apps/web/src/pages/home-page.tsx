@@ -15,6 +15,7 @@ export const HomePage = () => {
       <Banner key={lang} stories={latest.flatMap((slug) => stories.find((s) => s.slug === slug) ?? [])} />
       <Shelf title={t.men} stories={stories.filter((s) => s.category === 'sahabi')} />
       <Shelf title={t.women} stories={stories.filter((s) => s.category === 'sahabia')} />
+      <Shelf title={t.scholars} stories={stories.filter((s) => s.category === 'scholar')} />
     </main>
   );
 };

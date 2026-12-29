@@ -1,0 +1,94 @@
+/* The pictures of shared links, 1200 x 630. They are often shown as small as a thumb, so the words are large. */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+.card {
+  position: relative;
+  width: 1200px;
+  height: 630px;
+  overflow: hidden;
+  background: #15100e;
+  color: #f7ecdb;
+}
+.scene {
+  position: absolute;
+  inset: 0;
+}
+.shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to top, #15100ecc, #15100e00 45%), linear-gradient(to right, #15100ee6, #15100e00 68%);
+}
+[dir='rtl'] .shade {
+  background:
+    linear-gradient(to top, #15100ecc, #15100e00 45%), linear-gradient(to left, #15100ee6, #15100e00 68%);
+}
+.words {
+  position: absolute;
+  inset-inline-start: 64px;
+  inset-block-end: 52px;
+  max-width: 740px;
+}
+h1 {
+  margin: 0;
+  font:
+    700 88px/1.08 'Reem Kufi',
+    sans-serif;
+  text-wrap: balance;
+}
+p {
+  margin: 20px 0 0;
+  font:
+    600 38px/1.35 'Source Sans 3',
+    sans-serif;
+  text-wrap: balance;
+}
+[lang='ur'] h1 {
+  font:
+    700 74px/1.95 'Noto Nastaliq Urdu',
+    serif;
+}
+[lang='ur'] p {
+  margin: 0;
+  font:
+    500 34px/2.1 'Noto Nastaliq Urdu',
+    serif;
+}
+.home h1 {
+  font-size: 130px;
+}
+.home p {
+  font-size: 32px;
+}
+.home[lang='ur'] h1 {
+  font-size: 104px;
+  line-height: 1.8;
+}
+.home[lang='ur'] p {
+  margin-top: 26px;
+  font-size: 29px;
+}
+.brand {
+  position: absolute;
+  inset-inline-start: 64px;
+  inset-block-start: 48px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  font:
+    700 38px/1.2 'Reem Kufi',
+    sans-serif;
+}
+[lang='ur'] .brand {
+  font:
+    700 32px/2 'Noto Nastaliq Urdu',
+    serif;
+}
+.brand img {
+  width: 72px;
+  height: 72px;
+}

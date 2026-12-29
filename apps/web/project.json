@@ -45,6 +45,14 @@
       "dependsOn": ["build"],
       "continuous": true
     },
+    "share-images": {
+      "command": "node scripts/share-images.ts",
+      "options": { "cwd": "apps/web" },
+      "dependsOn": ["content:build"],
+      "metadata": {
+        "description": "Draws the pictures of shared links and the PNG icons again. Needs Chrome on this computer"
+      }
+    },
     "typecheck": { "command": "tsc -p apps/web/tsconfig.json" },
     "lint": { "command": "eslint apps/web" }
   }

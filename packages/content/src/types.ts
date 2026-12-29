@@ -29,10 +29,14 @@ export type Caption = {
   at?: number;
 };
 
+/** The shelf of a story. A scholar is not a Companion, and has other facts. */
+export const CATEGORIES = ['sahabi', 'sahabia', 'scholar'] as const;
+export type Category = (typeof CATEGORIES)[number];
+
 /** What the home page needs. */
 export type StoryCard = {
   slug: string;
-  category: 'sahabi' | 'sahabia';
+  category: Category;
   name: string;
   tagline: string;
   /** One string per breath. Shown as captions while the introduction plays. */
@@ -57,7 +61,7 @@ export type Story = StoryCard & {
   bodyLang: Lang;
   /** Language of the facts, the timeline and the references. */
   factsLang: Lang;
-  facts: { key: 'tribe' | 'born' | 'acceptedIslam' | 'died'; value: string }[];
+  facts: { key: 'tribe' | 'knownFor' | 'born' | 'acceptedIslam' | 'died'; value: string }[];
   timeline: { year: string; event: string }[];
   blocks: Block[];
   /** Subtitles for the listening mode, one list for each block. */

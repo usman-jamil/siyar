@@ -1,9 +1,11 @@
 import { use, type ComponentType } from 'react';
 import { chapters } from './chapters/index.ts';
 import { AbuBakrAlSiddiq } from './scenes/abu-bakr-al-siddiq.tsx';
+import { AlGhazali } from './scenes/al-ghazali.tsx';
 import { AlKhansa } from './scenes/al-khansa.tsx';
 import { AliIbnAbiTalib } from './scenes/ali-ibn-abi-talib.tsx';
 import { AsmaBintYazid } from './scenes/asma-bint-yazid.tsx';
+import { Home } from './scenes/home.tsx';
 import { KhalidIbnAlWalid } from './scenes/khalid-ibn-al-walid.tsx';
 import { NusaybahBintKaab } from './scenes/nusaybah-bint-kaab.tsx';
 import { RufaydahAlAslamiyyah } from './scenes/rufaydah-al-aslamiyyah.tsx';
@@ -15,6 +17,7 @@ import { UthmanIbnAffan } from './scenes/uthman-ibn-affan.tsx';
 /** One cover per story, keyed by the story's slug. No people and no animals in any of them. */
 const scenes: Record<string, ComponentType> = {
   'abu-bakr-al-siddiq': AbuBakrAlSiddiq,
+  'al-ghazali': AlGhazali,
   'al-khansa': AlKhansa,
   'ali-ibn-abi-talib': AliIbnAbiTalib,
   'asma-bint-yazid': AsmaBintYazid,
@@ -42,6 +45,13 @@ export const Scene = ({ slug }: { slug: string }) => {
     </svg>
   );
 };
+
+/** The picture of the site itself. */
+export const HomeScene = () => (
+  <svg className="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <Home />
+  </svg>
+);
 
 /** Which picture belongs to a block of the story. `starts` holds the block number of every heading. */
 export const chapterSceneAt = (slug: string, starts: number[], block: number): string | undefined =>

@@ -281,3 +281,96 @@ export const FirstMosque = ({ light, seed }: { light: 'day' | 'dawn' | 'night'; 
     </>
   );
 };
+
+const HALL = {
+  day: {
+    wall: '#c79a68',
+    line: '#ad7f50',
+    trim: '#8c5f3a',
+    deep: '#6f472c',
+    floor: '#b58553',
+    out: ['#8fbcc0', '#f8e6b8'],
+    beam: '#fff0c0',
+  },
+  dusk: {
+    wall: '#7d5348',
+    line: '#6a443c',
+    trim: '#573530',
+    deep: '#3a2325',
+    floor: '#60403a',
+    out: ['#4a3a5c', '#f0a070'],
+    beam: '#ffc48c',
+  },
+  dawn: {
+    wall: '#a98078',
+    line: '#93695f',
+    trim: '#78524c',
+    deep: '#573a3a',
+    floor: '#916a5d',
+    out: ['#7f93b0', '#ffdca8'],
+    beam: '#ffe2b4',
+  },
+} as const;
+
+/** A teaching hall of baked brick with pointed arches, open to a courtyard. It is always empty. */
+export const Hall = ({
+  light,
+  seed,
+  children,
+}: {
+  light: keyof typeof HALL;
+  seed: number;
+  /** What stands in the courtyard, behind the arches. */
+  children?: ReactNode;
+}) => {
+  const p = HALL[light];
+  const r = random(seed);
+  const arch = (x: number, half: number, top: number) =>
+    `M${x - half} 640V${top + half}Q${x - half} ${top + half * 0.35} ${x} ${top}Q${x + half} ${top + half * 0.35} ${x + half} ${top + half}V640Z`;
+  const arches = [
+    [520, 120, 270],
+    [840, 120, 270],
+    [1180, 160, 190],
+    [1520, 120, 270],
+  ] as const;
+  const holes = arches.map(([x, half, top]) => arch(x, half, top)).join('');
+  return (
+    <>
+      <Sky
+        stops={[
+          [0, p.out[0]],
+          [0.62, p.out[1]],
+          [1, p.out[1]],
+        ]}
+      />
+      <Halo x={1180} y={470} r={300} color={p.beam} opacity={0.8} className="pulse" />
+      {children}
+      <path d={`M-20 0H1620V660H-20Z${holes}`} fill={p.wall} fillRule="evenodd" />
+      {repeat(70, () => {
+        const x = round(r() * 1560);
+        const y = round(90 + r() * 90);
+        return <path d={`M${x} ${y}h${round(20 + r() * 26)}`} stroke={p.line} strokeWidth="5" />;
+      })}
+      {repeat(12, (i) => (
+        <path d={`M${20 + (i % 3) * 110} ${240 + i * 32}h54`} stroke={p.line} strokeWidth="5" />
+      ))}
+      {each(arches, ([x, half, top]) => (
+        <>
+          <path d={arch(x, half + 9, top - 12)} fill="none" stroke={p.trim} strokeWidth="18" />
+          <path
+            d={`M${x + half - 24} 640V${top + half + 30}Q${x + half - 20} ${top + half * 0.6} ${x + 10} ${top + 14}Q${x + half} ${top + half * 0.35} ${x + half} ${top + half}V640Z`}
+            fill={p.deep}
+            opacity=".55"
+          />
+        </>
+      ))}
+      <path d="M-20 0H1620V64H-20Z" fill={p.deep} />
+      {repeat(27, (i) => (
+        <path d={`M${i * 62 - 20} 64h40l-20 26z`} fill={p.trim} />
+      ))}
+      <path d="M-20 640H1620V920H-20Z" fill={p.floor} />
+      <path d="M-20 640H1620V654H-20Z" fill="#000" opacity=".2" />
+      <path className="pulse" d="M1020 640H1340L1500 920H820Z" fill={p.beam} opacity=".34" />
+    </>
+  );
+};

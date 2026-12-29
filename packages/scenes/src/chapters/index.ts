@@ -133,4 +133,8 @@ export const chapters: Record<string, Chapters> = {
     ],
     () => import('./umm-sulaym-bint-milhan.tsx'),
   ),
+  'al-ghazali': story(
+    ['1.0', '2.0', '3.0', '4.0', '5.0', '6.0', '7.0', '8.0'],
+    () => import('./al-ghazali.tsx'),
+  ),
 };

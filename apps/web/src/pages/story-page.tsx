@@ -3,7 +3,7 @@ import { ChapterScene, loadChapterScenes, Scene, sectionScene } from '@siyar/sce
 import { Fragment, use, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router';
 import { mediaUrl, narrate, type Narrator } from '../audio/narrate.ts';
-import { PauseIcon, PlayIcon, ScreenIcon } from '../components/icons.tsx';
+import { PauseIcon, PlayIcon, ScreenIcon, StopIcon } from '../components/icons.tsx';
 import { PlayIntroButton, useIntro } from '../components/intro-player.tsx';
 import { ListeningMode, savedPlace } from '../components/listening-mode.tsx';
 import { PageMeta } from '../components/page-meta.tsx';
@@ -30,7 +30,7 @@ const LoadedStory = ({ loading }: { loading: Promise<Story> }) => {
 
   return (
     <main>
-      <PageMeta lang={lang} title={story.name} description={story.tagline} />
+      <PageMeta lang={lang} title={story.name} description={story.tagline} slug={story.slug} />
       <div className="cover story-cover live">
         <Scene slug={story.slug} />
         <div className="cover-text pad">
@@ -39,7 +39,7 @@ const LoadedStory = ({ loading }: { loading: Promise<Story> }) => {
           <div className="actions">
             <PlayIntroButton story={story} />
             <button type="button" className="button quiet" onClick={reader.toggle}>
-              {reader.reading ? <PauseIcon /> : <PlayIcon />}
+              {reader.reading ? <StopIcon /> : <PlayIcon />}
               {reader.reading ? t.stop : t.listen}
             </button>
             <button
@@ -57,6 +57,17 @@ const LoadedStory = ({ loading }: { loading: Promise<Story> }) => {
           </div>
         </div>
       </div>
+
+      {reader.reading && (
+        <button
+          type="button"
+          className="round-button floating-pause"
+          aria-label={reader.paused ? t.play : t.pause}
+          onClick={reader.togglePause}
+        >
+          {reader.paused ? <PlayIcon /> : <PauseIcon />}
+        </button>
+      )}
 
       <div className="story-columns pad">
         <article className="story-text" lang={story.bodyLang} dir={dirOf(story.bodyLang)}>
@@ -140,7 +151,9 @@ const LoadedStory = ({ loading }: { loading: Promise<Story> }) => {
 /** Reads the story aloud and says which paragraph is being read. */
 const useStoryReader = (story: Story) => {
   const [line, setLine] = useState(-1);
+  /** Stays true while paused. */
   const [reading, setReading] = useState(false);
+  const [paused, setPaused] = useState(false);
   const narrator = useRef<Narrator | null>(null);
   const intro = useIntro();
 
@@ -148,6 +161,7 @@ const useStoryReader = (story: Story) => {
     narrator.current?.stop();
     narrator.current = null;
     setReading(false);
+    setPaused(false);
     setLine(-1);
   };
 
@@ -165,12 +179,19 @@ const useStoryReader = (story: Story) => {
     });
   };
 
+  const togglePause = () => {
+    if (paused) narrator.current?.resume();
+    else narrator.current?.pause();
+    setPaused(!paused);
+  };
+
   // Two voices at once would be unreadable, so the introduction takes over from the story.
   const [introWasPlaying, setIntroWasPlaying] = useState(intro.playing);
   if (introWasPlaying !== intro.playing) {
     setIntroWasPlaying(intro.playing);
     if (intro.playing) {
       setReading(false);
+      setPaused(false);
       setLine(-1);
     }
   }
@@ -183,8 +204,13 @@ const useStoryReader = (story: Story) => {
   return {
     line,
     reading,
+    paused,
     stop: end,
     toggle: () => (reading ? end() : start()),
-    follow: (element: HTMLElement | null) => element?.scrollIntoView({ block: 'center', behavior: 'smooth' }),
+    togglePause,
+    // Runs again on every render. A pause leaves the page where it is, and going on returns to the paragraph.
+    follow: (element: HTMLElement | null) => {
+      if (!paused) element?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    },
   };
 };

@@ -56,7 +56,7 @@ export const AsmaBintYazid = () => {
         />
       ))}
       <path d="M1110 640V420C1110 350 1230 350 1230 420V640Z" fill="#ffeec2" />
-      <path d="M1130 640V560Q1180 520 1210 600V640Z" fill="#6f9a72" />
+      <path d="M1110 640V612Q1175 594 1230 606V640Z" fill="#6f9a72" />
       <path d="M-20 640H1620V920H-20Z" fill="#b5834f" />
       <path d="M-20 760H1620V920H-20Z" fill="#8c5f38" />
       <g>

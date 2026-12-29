@@ -4,7 +4,7 @@ Guidance for Claude Code in this repository. The README explains the project to 
 
 ## What this is
 
-A static website of life stories of the Companions of the Prophet ﷺ, in Urdu (default) and English. It is written for young readers and to be listened to. Netflix-like home page: a rotating banner of the five newest stories, then every story as a tile. Each story has a spoken introduction, a full read-aloud, and its own references.
+A static website of life stories of the Companions of the Prophet ﷺ, and of later scholars, in Urdu (default) and English. It is written for young readers and to be listened to. Netflix-like home page: a rotating banner of the five newest stories, then every story as a tile. Each story has a spoken introduction, a full read-aloud, and its own references.
 
 - React 19, TypeScript, Vite, React Router
 - Nx workspace with npm workspaces
@@ -48,6 +48,7 @@ npx nx narration content     # recording scripts -> dist/narration
 npx nx typecheck web
 npx nx lint scenes
 npx nx build-standalone web  # bundle that works from any folder, used for previews
+npx nx share-images web      # link preview pictures and PNG icons. Needs Chrome. Commit the files
 npx nx graph                 # project graph
 
 node --test --test-name-pattern="banner" "packages/content/test/**/*.test.ts"   # one test
@@ -82,7 +83,7 @@ packages/scenes/               project "scenes". Cover drawings
   src/helpers.tsx              random(seed), repeat, each, round
   src/scenes/<slug>.tsx        one drawing per story
   src/chapters/<slug>.tsx      pictures inside a story, by section and paragraph. index.ts lists and loads them
-  src/stage.tsx                Land, Room, FirstMosque: the settings for those pictures
+  src/stage.tsx                Land, Room, FirstMosque, Hall: the settings for those pictures
   src/props.tsx                Lamp, Page, Saddle, Fort, Town ...: the objects in them
   src/scenes.css               mirroring for Urdu, and all movement
 
@@ -95,6 +96,8 @@ apps/web/                      project "web"
   src/routes.ts                every path. Never write a path by hand elsewhere
   src/i18n.ts                  all interface text, in both languages
   src/site.ts                  site name and address
+  scripts/share-images.ts      draws src/share/<lang>/<slug>.jpg and the PNG icons from share-cards.tsx
+  src/share-image.ts           address of the picture for a shared link
   src/audio/                   narrate.ts (recording or browser voice), wind.ts
   src/components/, src/pages/, src/styles/
 
@@ -146,7 +149,10 @@ Dependencies go one way: `web` uses `scenes` and `content`. Those two use nothin
 4. Write `intro` as 7 to 10 lines, about 40 seconds. The second to last line is the name, and the last is the closing line.
 5. Record doubts, omissions and weak reports in `review_notes`.
 6. Draw the cover: add `packages/scenes/src/scenes/<slug>.tsx` and register it in `src/index.tsx`. Without it the tile is empty.
-7. Run `npm run check`, then look at the home page and the story page in both languages.
+7. Run `npx nx share-images web`, so that shared links show the cover.
+8. Run `npm run check`, then look at the home page and the story page in both languages.
+
+A later scholar has `category: scholar` and his own shelf, so that nobody takes him for a Companion. He needs `known_for` in place of `tribe` and `accepted_islam`, and the section order above does not apply. Say in the text what he wrote himself, what others report and where Muslims differ. Do not rule on those differences.
 
 ### Draw or change a cover
 
@@ -161,7 +167,7 @@ Dependencies go one way: `web` uses `scenes` and `content`. Those two use nothin
 ### Draw the pictures inside a story
 
 - Each story has its pictures in `packages/scenes/src/chapters/<slug>.tsx`, as `scenes`. A key such as `'3.5'` is section 3, paragraph 5. List the same keys in `chapters/index.ts`, in order. It loads the drawings only with their story, so never import a chapter file from anywhere else.
-- The rules for covers apply. Start with `Land`, `Room` or `FirstMosque` from `stage.tsx`, then add objects from `props.tsx` and `primitives.tsx`.
+- The rules for covers apply. Start with `Land`, `Room`, `FirstMosque` or `Hall` from `stage.tsx`, then add objects from `props.tsx` and `primitives.tsx`.
 - Paragraph 0 is the picture of a section, and every section needs one. The reading page shows it above the heading. Other keys appear only in the listening mode, when the voice reaches that paragraph, so check them when paragraphs are added or removed.
 - Only the lower part of the drawing is sure to be seen on wide screens. Keep the subject below y = 350, and small things above y = 850, because the listening mode fades out at the bottom.
 - Beds, cloaks and armour are drawn folded or flat, so that nobody seems to lie under them.
@@ -213,6 +219,7 @@ Put the file in `contents/<lang>/audio/<slug>/`. The build finds it. No code cha
 
 ## Easy to get wrong
 
+- Pictures of shared links are files, not drawn by the build. After a change to a cover, a name, a tagline or `favicon.svg`, run `npx nx share-images web`. The build only warns when a picture is missing, not when it is old.
 - The banner time is in two places: `SLIDE_MS` in `banner.tsx` and `banner-fill` in `banner.css`.
 - In right-to-left pages `scrollLeft` is negative. The banner compares it with `offsetLeft`, which is negative too. Keep `position: relative` on the track.
 - `StrictMode` runs effects twice in development. Anything that starts sound must stop it in the cleanup.
@@ -239,5 +246,4 @@ Ask the owner. Do not decide these alone.
 - The licence for the code and for the stories.
 - Publication dates. All stories have `published: null`, so the banner uses `banner_priority`.
 - Five-second cover videos. The covers already move, so a separate video may not be needed.
-- A picture for link previews. It must be PNG or JPEG, and must follow rule 1.
 - A section for peer-reviewed articles.

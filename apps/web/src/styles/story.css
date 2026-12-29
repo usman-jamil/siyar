@@ -2,6 +2,18 @@
   height: min(68vh, 600px);
   min-height: 420px;
 }
+/* Pauses the reading from anywhere on the page. */
+.floating-pause {
+  position: fixed;
+  z-index: 4;
+  inset-block-end: calc(20px + env(safe-area-inset-bottom));
+  inset-inline-end: max(4vw, 16px);
+  width: 60px;
+  height: 60px;
+  box-shadow:
+    0 0 0 1px #15100e80,
+    0 6px 20px #000a;
+}
 .story-columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;

@@ -37,6 +37,8 @@ Do not change a voice without asking.
 | Rufaydah | 40 s | 9 min 7 s | 48 s | 12 min 13 s |
 | Umm Sulaym | 40 s | 10 min 52 s | 49 s | 14 min 8 s |
 
+- Imam al-Ghazali was added on 29 December 2026. Both covers (40 s in English, 45 s in Urdu) are approved. Both full stories are recorded and in `contents/`: 10:11 in English, 13:01 in Urdu, for 10,248 credits. The owner has approved them. No new sounds were needed.
+
 What to look at in the texts while listening is in `docs/review-guide.md`, under "Noticed while recording".
 
 ## Before recording a story

@@ -213,3 +213,17 @@ test('subtitles without word times are spread by length, and wrong word times ar
   assert.deepEqual(wrong.errors, []);
   assert.ok(wrong.notes.some((n) => n.includes('story.words.json') && n.includes('paragraph 2')));
 });
+
+test('a scholar has a known_for fact and needs no tribe or acceptance of Islam', () => {
+  const scholar = english('a')
+    .replace('category: sahabi', 'category: scholar\nknown_for: A book')
+    .replace(/^(tribe|clan|accepted_islam):.*\n/gm, '');
+  const { stories, errors } = site({ 'en/a.md': scholar, 'ur/a.md': urdu('a') });
+  assert.deepEqual(errors, []);
+  assert.equal(stories.en[0]!.category, 'scholar');
+  assert.deepEqual(
+    stories.en[0]!.facts.map((f) => f.key),
+    ['knownFor', 'born', 'died'],
+  );
+  assert.equal(stories.ur[0]!.factsLang, 'en');
+});
