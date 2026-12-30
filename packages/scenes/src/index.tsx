@@ -9,6 +9,8 @@ import { Home } from './scenes/home.tsx';
 import { KhalidIbnAlWalid } from './scenes/khalid-ibn-al-walid.tsx';
 import { NusaybahBintKaab } from './scenes/nusaybah-bint-kaab.tsx';
 import { RufaydahAlAslamiyyah } from './scenes/rufaydah-al-aslamiyyah.tsx';
+import { TheDivineQuestion } from './scenes/the-divine-question.tsx';
+import { TheProphets } from './scenes/the-prophets.tsx';
 import { UmarIbnAlKhattab } from './scenes/umar-ibn-al-khattab.tsx';
 import { UmmHaramBintMilhan } from './scenes/umm-haram-bint-milhan.tsx';
 import { UmmSulaymBintMilhan } from './scenes/umm-sulaym-bint-milhan.tsx';
@@ -24,6 +26,8 @@ const scenes: Record<string, ComponentType> = {
   'khalid-ibn-al-walid': KhalidIbnAlWalid,
   'nusaybah-bint-kaab': NusaybahBintKaab,
   'rufaydah-al-aslamiyyah': RufaydahAlAslamiyyah,
+  'the-divine-question': TheDivineQuestion,
+  'the-prophets': TheProphets,
   'umar-ibn-al-khattab': UmarIbnAlKhattab,
   'umm-haram-bint-milhan': UmmHaramBintMilhan,
   'umm-sulaym-bint-milhan': UmmSulaymBintMilhan,

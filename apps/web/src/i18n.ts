@@ -4,11 +4,12 @@ import { createContext, use } from 'react';
 const ur = {
   dir: 'rtl',
   description:
-    'صحابہ کرام، صحابیات اور بعد کے اہلِ علم کی زندگی کی کہانیاں، اردو اور انگریزی میں، مکمل حوالوں کے ساتھ۔',
+    'صحابہ کرام، صحابیات اور بعد کے اہلِ علم کی زندگی کی کہانیاں، اور بنیادی تصورات پر مضامین، اردو اور انگریزی میں، مکمل حوالوں کے ساتھ۔',
   latest: 'تازہ ترین کہانیاں',
   men: 'صحابہ کرام',
   women: 'صحابیات',
   scholars: 'اہلِ علم',
+  foundations: 'بنیادی تصورات',
   minutes: (n: number) => `${n} منٹ`,
   playIntro: 'تعارف سنیں',
   intro: 'تعارف',
@@ -43,17 +44,20 @@ const ur = {
     born: 'پیدائش',
     acceptedIslam: 'قبولِ اسلام',
     died: 'وفات',
+    about: 'موضوع',
+    mainSources: 'بنیادی مآخذ',
   } as Record<Story['facts'][number]['key'], string>,
 };
 
 const en: typeof ur = {
   dir: 'ltr',
   description:
-    'Life stories of the men and women who were Companions of the Prophet, and of later scholars, in Urdu and English, with full references.',
+    'Life stories of the men and women who were Companions of the Prophet, and of later scholars, and articles on the ideas behind them, in Urdu and English, with full references.',
   latest: 'Latest stories',
   men: 'The men',
   women: 'The women',
   scholars: 'Scholars',
+  foundations: 'Foundations',
   minutes: (n) => `${n} minutes`,
   playIntro: 'Play introduction',
   intro: 'Introduction',
@@ -89,6 +93,8 @@ const en: typeof ur = {
     born: 'Born',
     acceptedIslam: 'Accepted Islam',
     died: 'Died',
+    about: 'What it is about',
+    mainSources: 'Main sources',
   },
 };
 

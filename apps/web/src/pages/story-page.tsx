@@ -108,17 +108,19 @@ const LoadedStory = ({ loading }: { loading: Promise<Story> }) => {
               </div>
             ))}
           </dl>
-          <section className="story-timeline">
-            <h2>{t.timeline}</h2>
-            <ol lang={story.factsLang} dir={dirOf(story.factsLang)}>
-              {story.timeline.map(({ year, event }, i) => (
-                <li key={i}>
-                  <b>{year}</b>
-                  {event}
-                </li>
-              ))}
-            </ol>
-          </section>
+          {story.timeline.length > 0 && (
+            <section className="story-timeline">
+              <h2>{t.timeline}</h2>
+              <ol lang={story.factsLang} dir={dirOf(story.factsLang)}>
+                {story.timeline.map(({ year, event }, i) => (
+                  <li key={i}>
+                    <b>{year}</b>
+                    {event}
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
         </aside>
       </div>
 

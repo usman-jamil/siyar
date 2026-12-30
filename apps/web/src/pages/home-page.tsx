@@ -16,6 +16,7 @@ export const HomePage = () => {
       <Shelf title={t.men} stories={stories.filter((s) => s.category === 'sahabi')} />
       <Shelf title={t.women} stories={stories.filter((s) => s.category === 'sahabia')} />
       <Shelf title={t.scholars} stories={stories.filter((s) => s.category === 'scholar')} />
+      <Shelf title={t.foundations} stories={stories.filter((s) => s.category === 'foundation')} />
     </main>
   );
 };

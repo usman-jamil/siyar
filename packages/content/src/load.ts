@@ -183,13 +183,16 @@ export const loadSite = (contentsDir: string): Site => {
     if (named && !category)
       errors.push(`${english.path}: "category" must be one of ${CATEGORIES.join(', ')}`);
     const scholar = category === 'scholar';
+    // An article about an idea has no birth, death or tribe, and often no dates.
+    const foundation = category === 'foundation';
 
     const hasFacts =
       lang === 'en' ||
-      (at(own.front, scholar ? 'known_for' : 'tribe') !== undefined &&
-        at(own.front, 'key_events') !== undefined);
+      (foundation ? ['about', 'main_sources'] : [scholar ? 'known_for' : 'tribe', 'key_events']).every(
+        (key) => at(own.front, key) !== undefined,
+      );
     const facts = hasFacts ? own : english;
-    const events = facts.front.key_events;
+    const events = facts.front.key_events ?? (foundation ? [] : undefined);
     if (!Array.isArray(events) || !events.every((e) => at(e, 'year') && at(e, 'event')))
       errors.push(`${facts.path}: "key_events" must be a list of {year, event}`);
 
@@ -210,19 +213,26 @@ export const loadSite = (contentsDir: string): Site => {
       }),
       bodyLang: translated ? lang : 'en',
       factsLang: hasFacts ? lang : 'en',
-      facts: [
-        scholar
-          ? { key: 'knownFor', value: text(facts, 'known_for') }
-          : {
-              key: 'tribe',
-              value: [text(facts, 'tribe'), at(facts.front, 'clan')]
-                .filter(Boolean)
-                .join(lang === 'ur' && hasFacts ? '، ' : ', '),
-            },
-        { key: 'born', value: `${text(facts, 'born.when')}. ${text(facts, 'born.where')}` },
-        ...(scholar ? [] : [{ key: 'acceptedIslam' as const, value: text(facts, 'accepted_islam.when') }]),
-        { key: 'died', value: `${text(facts, 'died.when')}. ${text(facts, 'died.where')}` },
-      ],
+      facts: foundation
+        ? [
+            { key: 'about', value: text(facts, 'about') },
+            { key: 'mainSources', value: text(facts, 'main_sources') },
+          ]
+        : [
+            scholar
+              ? { key: 'knownFor', value: text(facts, 'known_for') }
+              : {
+                  key: 'tribe',
+                  value: [text(facts, 'tribe'), at(facts.front, 'clan')]
+                    .filter(Boolean)
+                    .join(lang === 'ur' && hasFacts ? '، ' : ', '),
+                },
+            { key: 'born', value: `${text(facts, 'born.when')}. ${text(facts, 'born.where')}` },
+            ...(scholar
+              ? []
+              : [{ key: 'acceptedIslam' as const, value: text(facts, 'accepted_islam.when') }]),
+            { key: 'died', value: `${text(facts, 'died.when')}. ${text(facts, 'died.where')}` },
+          ],
       timeline: Array.isArray(events)
         ? events.map((e) => ({ year: String(at(e, 'year')), event: String(at(e, 'event')) }))
         : [],

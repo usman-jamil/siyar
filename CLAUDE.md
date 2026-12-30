@@ -4,7 +4,7 @@ Guidance for Claude Code in this repository. The README explains the project to 
 
 ## What this is
 
-A static website of life stories of the Companions of the Prophet ﷺ, and of later scholars, in Urdu (default) and English. It is written for young readers and to be listened to. Netflix-like home page: a rotating banner of the five newest stories, then every story as a tile. Each story has a spoken introduction, a full read-aloud, and its own references.
+A static website of life stories of the Companions of the Prophet ﷺ, and of later scholars, with articles on core ideas, in Urdu (default) and English. It is written for young readers and to be listened to. Netflix-like home page: a rotating banner of the five newest stories, then every story as a tile. Each story has a spoken introduction, a full read-aloud, and its own references.
 
 - React 19, TypeScript, Vite, React Router
 - Nx workspace with npm workspaces
@@ -127,7 +127,7 @@ Dependencies go one way: `web` uses `scenes` and `content`. Those two use nothin
 - An Urdu file with no paragraph shows the English body and a notice (`bodyLang` is `en`).
 - Markdown only sees `[^id]` as a reference when the same file defines it. The Urdu file does not repeat the list, so `parseBody` adds the English list to the end. Keep that when changing the parser.
 - References are numbered by first use in the text, not by their order in the list.
-- An Urdu file shows its own facts only when it has both `tribe` and `key_events`. Otherwise the English facts are shown, marked with `lang="en"`.
+- An Urdu file shows its own facts only when it has both `tribe` and `key_events`. For a scholar it is `known_for` and `key_events`, and for a foundation `about` and `main_sources`. Otherwise the English facts are shown, marked with `lang="en"`.
 - The banner takes the five newest by `published`. Equal dates fall back to `banner_priority`, then `order`.
 - Editor fields such as `review_notes` must never reach the JSON.
 - These files run in Node without a build. Only erasable TypeScript works: no `enum`, no `namespace`, no constructor parameter properties. Imports end in `.ts`.
@@ -153,6 +153,8 @@ Dependencies go one way: `web` uses `scenes` and `content`. Those two use nothin
 8. Run `npm run check`, then look at the home page and the story page in both languages.
 
 A later scholar has `category: scholar` and his own shelf, so that nobody takes him for a Companion. He needs `known_for` in place of `tribe` and `accepted_islam`, and the section order above does not apply. Say in the text what he wrote himself, what others report and where Muslims differ. Do not rule on those differences.
+
+An article about an idea has `category: foundation` and stands on the Foundations shelf. It needs `about` and `main_sources` in place of life dates, and `key_events` only if it has dates. The section order above does not apply. No prophet, angel, Adam or Iblis is ever drawn or hinted at, not even as a light in the shape of a figure. Say plainly what the Quran says, what is a report and what is the writer's own reflection.
 
 ### Draw or change a cover
 

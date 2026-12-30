@@ -16,6 +16,7 @@ import {
   Pen,
   Pool,
   Sack,
+  Scales,
   Track,
   Tree,
 } from '../props.tsx';
@@ -89,23 +90,6 @@ const RoomOfRetreat = () => (
     <Lamp x={1450} y={780} s={1.3} glow={300} />
     <Jar x={900} y={780} scale={1.1} color="#a4623a" shade="#6d3f24" />
   </>
-);
-
-/** A merchant's scales at the end of the day. */
-const Scales = ({ x, y }: { x: number; y: number }) => (
-  <g transform={`translate(${x} ${y})`}>
-    <ellipse cy="4" rx="90" ry="14" fill="#000" opacity=".25" />
-    <path d="M-60 0Q0 -30 60 0Z" fill="#8d5f2f" />
-    <path d="M0 -10V-270" stroke="#a9743a" strokeWidth="12" strokeLinecap="round" />
-    <path d="M-140 -248L140 -262" stroke="#c18a4c" strokeWidth="10" strokeLinecap="round" />
-    <path
-      d="M-140 -248L-186 -120M-140 -248L-94 -120M140 -262L94 -134M140 -262L186 -134"
-      stroke="#e0b878"
-      strokeWidth="3"
-    />
-    <path d="M-194 -120H-86Q-104 -84 -140 -84T-194 -120Z" fill="#c9924e" />
-    <path d="M86 -134H194Q176 -98 140 -98T86 -134Z" fill="#c9924e" />
-  </g>
 );
 
 const EndOfTheDay = () => (

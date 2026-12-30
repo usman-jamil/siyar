@@ -214,6 +214,24 @@ test('subtitles without word times are spread by length, and wrong word times ar
   assert.ok(wrong.notes.some((n) => n.includes('story.words.json') && n.includes('paragraph 2')));
 });
 
+test('a foundation says what it is about and needs no life dates or timeline', () => {
+  const article = english('a')
+    .replace('category: sahabi', 'category: foundation\nabout: An idea\nmain_sources: The Quran')
+    .replace(/^(tribe|clan|born|died|accepted_islam):.*\n/gm, '')
+    .replace(/^key_events:.*\n(?: +-.*\n)*/m, '');
+  assert.ok(!article.includes('key_events'));
+  const { stories, errors } = site({ 'en/a.md': article, 'ur/a.md': urdu('a') });
+  assert.deepEqual(errors, []);
+  assert.deepEqual(
+    stories.en[0]!.facts.map((f) => f.key),
+    ['about', 'mainSources'],
+  );
+  assert.deepEqual(stories.en[0]!.timeline, []);
+  assert.equal(stories.ur[0]!.factsLang, 'en');
+  const translated = urdu('a').replace('language: ur', 'language: ur\nabout: x\nmain_sources: y');
+  assert.equal(site({ 'en/a.md': article, 'ur/a.md': translated }).stories.ur[0]!.factsLang, 'ur');
+});
+
 test('a scholar has a known_for fact and needs no tribe or acceptance of Islam', () => {
   const scholar = english('a')
     .replace('category: sahabi', 'category: scholar\nknown_for: A book')
