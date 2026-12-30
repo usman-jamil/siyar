@@ -1,8 +1,11 @@
+import { QueryClientProvider } from '@tanstack/react-query';
 import { Component, Suspense, useEffect, useLayoutEffect, type ReactNode } from 'react';
 import { Route, Routes, useLocation, useNavigationType } from 'react-router';
 import { IntroProvider } from './components/intro-player.tsx';
+import { SiteFooter } from './components/site-footer.tsx';
 import { SiteHeader } from './components/site-header.tsx';
 import { dirOf, LangContext, strings } from './i18n.ts';
+import { queryClient } from './likes/use-likes.ts';
 import { HomePage } from './pages/home-page.tsx';
 import { NotFoundPage } from './pages/not-found-page.tsx';
 import { StoryPage } from './pages/story-page.tsx';
@@ -17,23 +20,23 @@ export const App = () => {
 
   return (
     <LangContext value={lang}>
-      <IntroProvider key={lang}>
-        <SiteHeader />
-        <PageErrorBoundary key={pathname} message={t.failed}>
-          <Suspense fallback={<p className="message pad">{t.loading}</p>}>
-            <Routes>
-              <Route path="/" element={<HomePage />} />
-              <Route path="/stories/:slug" element={<StoryPage />} />
-              <Route path="/en" element={<HomePage />} />
-              <Route path="/en/stories/:slug" element={<StoryPage />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-          </Suspense>
-        </PageErrorBoundary>
-        <footer className="site-footer pad">
-          <p>{t.noPeople}</p>
-        </footer>
-      </IntroProvider>
+      <QueryClientProvider client={queryClient}>
+        <IntroProvider key={lang}>
+          <SiteHeader />
+          <PageErrorBoundary key={pathname} message={t.failed}>
+            <Suspense fallback={<p className="message pad">{t.loading}</p>}>
+              <Routes>
+                <Route path="/" element={<HomePage />} />
+                <Route path="/stories/:slug" element={<StoryPage />} />
+                <Route path="/en" element={<HomePage />} />
+                <Route path="/en/stories/:slug" element={<StoryPage />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </Suspense>
+          </PageErrorBoundary>
+          <SiteFooter />
+        </IntroProvider>
+      </QueryClientProvider>
     </LangContext>
   );
 };

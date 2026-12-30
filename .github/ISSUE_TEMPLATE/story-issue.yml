@@ -1,0 +1,36 @@
+# The footer of the site opens this form and fills in `page` for a story.
+# apps/web/src/site.ts uses this file's name and the id `page`. Keep both.
+name: Report a problem / مسئلہ بتائیں
+description: A mistake in a story, or something on the site that does not work. English or Urdu.
+body:
+  - type: input
+    id: page
+    attributes:
+      label: Page / صفحہ
+      description: The address of the story. Leave it empty if the problem is on the home page or the whole site.
+      placeholder: https://siyar.logfn.io/en/stories/...
+    validations:
+      required: false
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Kind of problem / مسئلے کی نوعیت
+      multiple: true
+      options:
+        - Fact or date / واقعہ یا تاریخ
+        - Reference / حوالہ
+        - Wording or spelling / الفاظ یا املا
+        - Urdu translation / اردو ترجمہ
+        - Recording or subtitles / آواز یا سب ٹائٹل
+        - Picture / تصویر
+        - The site does not work / سائٹ کام نہیں کرتی
+        - Something else / کچھ اور
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: What is wrong? / کیا غلط ہے؟
+      description: Quote the sentence, or give the time in the recording. For a fact, please name your source with volume and page, or the hadith number.
+    validations:
+      required: true

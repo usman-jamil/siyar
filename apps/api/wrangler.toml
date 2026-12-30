@@ -1,0 +1,35 @@
+# The like counter of the site. Setup: deploy/cloudflare-setup.md, section B.
+# This repository is public: no account ID, database ID or token belongs in this file.
+name = "siyar-api"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+workers_dev = false
+preview_urls = false
+# Wrangler sends no usage telemetry from this project.
+send_metrics = false
+
+# A custom domain: Cloudflare creates the DNS record and the certificate.
+routes = [{ pattern = "siyar-api.logfn.io", custom_domain = true }]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "siyar"
+# A placeholder. The release fills in the real ID from a secret.
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"
+
+# Likes and unlikes from one address. Generous, because a whole school can share
+# one address. The period can only be 10 or 60 seconds. The namespace ID is any
+# number that no other Worker of the account uses.
+[[ratelimits]]
+name = "RATE_LIMITER"
+namespace_id = "2001"
+
+  [ratelimits.simple]
+  limit = 60
+  period = 60
+
+[vars]
+# More origins that may call the Worker, separated by commas. Only for
+# development: `nx dev api` sets it. Empty in production.
+DEV_ORIGINS = ""

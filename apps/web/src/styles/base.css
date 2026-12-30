@@ -98,6 +98,20 @@ button {
   height: 18px;
   fill: currentColor;
 }
+.button:disabled {
+  cursor: default;
+}
+.button .heart,
+.tile-likes .heart {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.button .heart.filled,
+.tile-likes .heart.filled {
+  fill: var(--tile);
+  stroke: var(--tile);
+}
 .round-button {
   display: grid;
   place-items: center;
@@ -220,6 +234,19 @@ button {
 .site-footer p {
   max-width: 70ch;
   margin: 0;
+}
+.site-footer p + p {
+  margin-block-start: 10px;
+}
+.site-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 28px;
+}
+.site-footer a {
+  display: grid;
+  align-content: center;
+  min-height: 44px;
 }
 
 @media (prefers-reduced-motion: reduce) {

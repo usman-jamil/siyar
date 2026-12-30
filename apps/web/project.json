@@ -24,7 +24,7 @@
       },
       "dependsOn": ["content:build"],
       "cache": true,
-      "inputs": ["default", "^default", "contents", { "env": "VITE_SITE_URL" }],
+      "inputs": ["default", "^default", "contents", { "env": "VITE_SITE_URL" }, { "env": "VITE_API_URL" }],
       "outputs": ["{workspaceRoot}/dist/web"],
       "metadata": { "description": "Static site in dist/web, one HTML file per page" }
     },

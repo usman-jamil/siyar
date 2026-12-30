@@ -55,6 +55,10 @@ contents/*.md  ->  nx build content  ->  JSON  ->  nx build web  ->  dist/web (o
 
 If a story has a broken reference, a missing field or a link to a story that does not exist, the build stops and says which file to fix.
 
+## Report a problem
+
+[Open an issue](https://github.com/usman-jamil/siyar/issues/new?template=story-issue.yml) if a fact, a reference, the wording, a translation, a recording or the site itself is wrong. The link at the bottom of every page opens the same form, and fills in the address if you are reading a story.
+
 ## Correct a fact
 
 This is the most useful help you can give.
@@ -116,7 +120,7 @@ Nothing else is needed. Until a recording exists, the site reads with the browse
 
 Pushing a tag named `prod-*` publishes the site to Azure. The one-time setup is in [deploy/README.md](deploy/README.md).
 
-`dist/web` is a plain static site with no server. Any static host works if it:
+`dist/web` is a plain static site. Only the like button needs a server, and the site works without it. Any static host works if it:
 
 - serves `index.html` for folder addresses such as `/stories/al-khansa/`
 - serves `404.html` for addresses that do not exist, not the home page
@@ -134,9 +138,27 @@ Shared links show the cover of the story. Those pictures are kept in `apps/web/s
 npx nx share-images web
 ```
 
+## Likes
+
+Each story has a like button, with the number of likes beside it and on its card. A second press takes the like back. The number is hidden while it is 0. The counts are kept in a Cloudflare D1 database behind a small Cloudflare Worker, `apps/api`. The site works without it: then there is no button.
+
+To try it on your computer, start the counter in one terminal and the site in another. It needs no Cloudflare account and has its own local database:
+
+```sh
+npx nx dev api
+```
+
+```sh
+npm run dev
+```
+
+The setup of the real one is in [deploy/cloudflare-setup.md](deploy/cloudflare-setup.md#b-the-like-button).
+
 ## Privacy
 
 No sign-in, cookies, tracking or requests to other sites. Fonts are served with the site.
+
+The one exception is the site's own like counter, at `siyar-api.logfn.io`. It stores a number per story and nothing about the visitor. Which stories you liked is remembered in your own browser, so that you can take a like back.
 
 ## Licence
 

@@ -42,6 +42,8 @@ export const buildContent = (): Site => {
     for (const story of site.stories[lang])
       write(join(paths.dist, 'stories', lang, `${story.slug}.json`), JSON.stringify(story));
   }
+  // The like counter accepts these and nothing else.
+  write(join(paths.dist, 'slugs.json'), JSON.stringify(site.stories.en.map((story) => story.slug)));
   for (const { from, to } of site.audio) {
     mkdirSync(dirname(join(paths.public, to)), { recursive: true });
     cpSync(from, join(paths.public, to));

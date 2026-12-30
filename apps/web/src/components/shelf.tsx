@@ -5,6 +5,7 @@ import { Link } from 'react-router';
 import { useLang } from '../i18n.ts';
 import { storyPath } from '../routes.ts';
 import { PlayIntroButton } from './intro-player.tsx';
+import { TileLikes } from './likes.tsx';
 
 export const Shelf = ({ title, stories }: { title: string; stories: StoryCard[] }) => (
   <section className="shelf pad">
@@ -37,7 +38,10 @@ const StoryTile = ({ story }: { story: StoryCard }) => {
         <Link to={storyPath(lang, story.slug)}>{story.name}</Link>
       </h3>
       <p>{story.tagline}</p>
-      <p>{t.minutes(story.minutes)}</p>
+      <p className="tile-facts">
+        {t.minutes(story.minutes)}
+        <TileLikes slug={story.slug} />
+      </p>
     </article>
   );
 };

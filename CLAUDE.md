@@ -9,7 +9,7 @@ A static website of life stories of the Companions of the Prophet ﷺ, and of la
 - React 19, TypeScript, Vite, React Router
 - Nx workspace with npm workspaces
 - Node 24, which runs the `.ts` scripts directly
-- No backend, accounts, cookies, analytics or requests to other sites
+- No accounts, cookies, analytics or requests to other sites. The only backend, and the only other address the site may call, is its own like counter: see [Likes](#likes)
 
 ## Rules that are never broken
 
@@ -44,6 +44,8 @@ npm run preview              # builds, then serves dist/web
 npx nx validate content      # check stories only. Fast. Run after every edit in contents/
 npx nx test content          # tests for the content scripts
 npx nx build content         # contents/ -> packages/content/dist
+npx nx dev api               # the like counter on this computer. Needs no account
+npx nx test api              # runs the real Worker with a throwaway database
 npx nx narration content     # recording scripts -> dist/narration
 npx nx typecheck web
 npx nx lint scenes
@@ -101,9 +103,17 @@ apps/web/                      project "web"
   src/audio/                   narrate.ts (recording or browser voice), wind.ts
   src/components/, src/pages/, src/styles/
 
-deploy/README.md               one-time setup: Azure, Cloudflare DNS, GitHub, releases
+  src/likes/                   counts through react-query, and which stories this browser liked
+apps/api/                      project "api". The like counter, a Cloudflare Worker
+  src/index.ts                 its three requests
+  migrations/                  its one table
+  wrangler.toml                address, database and limit. Holds a placeholder for the database ID
+
+deploy/README.md               one-time setup: Azure, Cloudflare (DNS, and the Worker for likes), GitHub, releases
 deploy/names.env               real Azure names. Ignored by Git: never commit or quote them in tracked files
+.github/ISSUE_TEMPLATE/story-issue.yml  the form behind "Report a problem". The footer fills in its field `page`
 .github/workflows/ci.yml       checks on pull requests and main
+.github/workflows/deploy-api.yml   publishes the Worker on the same tag, when DEPLOY_API_ENABLED is true
 .github/workflows/deploy-site.yml  publishes to $web/siyar/ on a prod-* tag. Shared container: never write outside siyar/
 
 docs/review-guide.md           what was checked in the stories and what is still open
@@ -112,7 +122,7 @@ docs/audio-mix-example.py      the mix of the approved trial, as an example
 docs/audio-mix-story.py        mixes a full story from its script and writes its caption times
 ```
 
-Dependencies go one way: `web` uses `scenes` and `content`. Those two use nothing else here. The browser code may import **types only** from `@siyar/content/types`, plus the small `LANGS` constant. Never import `@siyar/content` itself in the browser: it reads files.
+Dependencies go one way: `web` uses `scenes` and `content`. `api` uses only the list of slugs that `content` writes. `scenes` and `content` use nothing else here. The browser code may import **types only** from `@siyar/content/types`, plus the small `LANGS` constant. Never import `@siyar/content` itself in the browser: it reads files.
 
 ## How a story reaches the page
 
@@ -217,7 +227,28 @@ Put the file in `contents/<lang>/audio/<slug>/`. The build finds it. No code cha
 
 - The listening mode (`listening-mode.tsx`) shows one sentence at a time, only in the language of the page. The owner decided not to mix languages.
 - `story.words.json` gives each sentence its time. After a new mix, make it again together with `story.times.json`.
-- The paragraph where a listener stopped is kept in `localStorage` on their device. Nothing else is stored, and nothing is sent.
+- The paragraph where a listener stopped is kept in `localStorage` on their device. The stories they liked are kept there too. Nothing else is stored, and only a like is sent.
+
+## Likes
+
+The owner has decided:
+
+- A like button on the story page with the count beside it, and the count on the cards of the home page. **A count of 0 is never shown**, not even as text for screen readers.
+- A like can be taken back with a second press. The browser remembers in `localStorage` which stories were liked.
+- One Cloudflare Worker in `apps/api` at `siyar-api.logfn.io`, with one D1 database that has a single table. Setup: `deploy/cloudflare-setup.md`, section B.
+- The site talks to it with `@tanstack/react-query`. This dependency is approved, and so is `wrangler`.
+
+Keep it this way:
+
+- The site must work without the Worker. If the counts cannot be read, there is no button, no count and no error. If a like fails, the button goes back.
+- Counts are never in the prerendered HTML, so the first render shows none.
+- The Worker accepts only slugs in `packages/content/dist/slugs.json`, which the content build writes. A new story can be liked once the Worker is released too.
+- It counts only requests from the site's own address. If the address of the site changes, change `SITE_ORIGIN` in `apps/api/src/index.ts`.
+- Store a slug and a number, nothing about the visitor. Urdu and English share one count.
+- An unlike must never fail or go below 0: lower the number only `WHERE likes > 0`. The table refuses a negative number.
+- Never change a migration that has been released. Add a new numbered file.
+- Never commit the account ID, the database ID or the token. The configuration holds a placeholder.
+- The 100,000 free requests a day are shared with the other Workers of the account. Ask for all counts in one request, and do not repeat it on every page or when the window gets focus.
 
 ## Easy to get wrong
 
@@ -227,6 +258,7 @@ Put the file in `contents/<lang>/audio/<slug>/`. The build finds it. No code cha
 - `StrictMode` runs effects twice in development. Anything that starts sound must stop it in the cleanup.
 - TypeScript stays on 6.x until Nx and typescript-eslint support 7. Check their peer ranges before upgrading.
 - `vite preview` answers unknown addresses with the home page. A real host must serve `404.html`.
+- The footer link to the issue form uses the file name `story-issue.yml` and the field id `page`. Renaming either breaks it without an error. GitHub reads the form from `main` only.
 - `overrides` in `package.json` lifts `minimatch` inside Nx because of a security notice. Remove it when Nx updates.
 
 ## Before you say it is done

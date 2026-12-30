@@ -69,3 +69,18 @@
   font-size: 15px;
   line-height: 2.1;
 }
+.tile-facts {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 14px;
+}
+.tile-likes {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.tile-likes svg {
+  flex: none;
+  width: 14px;
+  height: 14px;
+}

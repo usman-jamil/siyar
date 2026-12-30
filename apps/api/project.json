@@ -1,0 +1,53 @@
+{
+  "$schema": "../../node_modules/nx/schemas/project-schema.json",
+  "name": "api",
+  "projectType": "application",
+  "sourceRoot": "apps/api/src",
+  "implicitDependencies": ["content"],
+  "targets": {
+    "dev": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/api",
+        "parallel": false,
+        "commands": [
+          "wrangler d1 migrations apply siyar --local",
+          "wrangler dev --port 8787 --var DEV_ORIGINS:http://localhost:5173,http://localhost:4173"
+        ]
+      },
+      "dependsOn": ["content:build"],
+      "continuous": true,
+      "metadata": {
+        "description": "The like counter on this computer, with its own database. Needs no account"
+      }
+    },
+    "build": {
+      "command": "wrangler deploy --dry-run --outdir ../../dist/api",
+      "options": { "cwd": "apps/api" },
+      "dependsOn": ["content:build"],
+      "cache": true,
+      "inputs": ["default", "contents"],
+      "outputs": ["{workspaceRoot}/dist/api"],
+      "metadata": { "description": "Bundles the Worker as a release would. Contacts nobody" }
+    },
+    "test": {
+      "command": "node --test \"apps/api/test/**/*.test.ts\"",
+      "dependsOn": ["content:build"]
+    },
+    "typecheck": {
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "apps/api",
+        "parallel": false,
+        "commands": [
+          "mkdir -p dist",
+          "wrangler types dist/worker-types.d.ts --strict-vars false",
+          "tsc -p tsconfig.json",
+          "tsc -p tsconfig.test.json"
+        ]
+      },
+      "dependsOn": ["content:build"]
+    },
+    "lint": { "command": "eslint apps/api" }
+  }
+}

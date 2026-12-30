@@ -5,6 +5,7 @@ import { useParams } from 'react-router';
 import { mediaUrl, narrate, type Narrator } from '../audio/narrate.ts';
 import { PauseIcon, PlayIcon, ScreenIcon, StopIcon } from '../components/icons.tsx';
 import { PlayIntroButton, useIntro } from '../components/intro-player.tsx';
+import { LikeButton } from '../components/likes.tsx';
 import { ListeningMode, savedPlace } from '../components/listening-mode.tsx';
 import { PageMeta } from '../components/page-meta.tsx';
 import { RichText, toPlainText } from '../components/rich-text.tsx';
@@ -54,6 +55,7 @@ const LoadedStory = ({ loading }: { loading: Promise<Story> }) => {
               <ScreenIcon />
               {t.listeningMode}
             </button>
+            <LikeButton slug={story.slug} />
           </div>
         </div>
       </div>

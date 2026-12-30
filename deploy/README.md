@@ -2,11 +2,11 @@
 
 One-time setup for `https://siyar.logfn.io`. Do the parts in this order.
 
-| Part | Guide                                      | Where            | What it sets up                                    |
-| ---- | ------------------------------------------ | ---------------- | -------------------------------------------------- |
-| 1    | [azure-setup.md](azure-setup.md)           | Terminal         | Domain, route, deploy identity and its permissions |
-| 2    | [cloudflare-setup.md](cloudflare-setup.md) | Cloudflare       | Two DNS records                                    |
-| 3    | [github-setup.md](github-setup.md)         | Terminal, GitHub | Environment, secrets, protection, first release    |
+| Part | Guide                                      | Where            | What it sets up                                           |
+| ---- | ------------------------------------------ | ---------------- | --------------------------------------------------------- |
+| 1    | [azure-setup.md](azure-setup.md)           | Terminal         | Domain, route, deploy identity and its permissions        |
+| 2    | [cloudflare-setup.md](cloudflare-setup.md) | Cloudflare       | Two DNS records. Later, the Worker and database for likes |
+| 3    | [github-setup.md](github-setup.md)         | Terminal, GitHub | Environment, secrets, protection, first release           |
 
 ```text
 tag prod-*  ->  GitHub Actions  ->  siyar/ folder in Azure Storage  ->  Azure Front Door  ->  siyar.logfn.io

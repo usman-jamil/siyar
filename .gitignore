@@ -9,6 +9,7 @@ coverage/
 # Tool caches
 .nx/
 .vite/
+.wrangler/
 .eslintcache
 vite.config.ts.timestamp-*
 
