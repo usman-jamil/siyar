@@ -1,5 +1,5 @@
 import type { Story } from '@siyar/content/types';
-import { ChapterScene, chapterSceneAt, Scene } from '@siyar/scenes';
+import { ChapterScene, chapterSceneAt, nextChapterScene, Scene } from '@siyar/scenes';
 import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent } from 'react';
 import { mediaUrl, narrate, type Narrator } from '../audio/narrate.ts';
 import { dirOf, useLang } from '../i18n.ts';
@@ -72,6 +72,8 @@ export const ListeningMode = ({
   const scene = chapterSceneAt(story.slug, sections, block) ?? '';
   const [scenes, setScenes] = useState([scene]);
   if (scenes.at(-1) !== scene) setScenes([...scenes.slice(-1), scene]);
+
+  const upcoming = nextChapterScene(story.slug, scene);
 
   const play = (start: number) => {
     const times = lines.flatMap((l) => (l.at === undefined ? [] : [l.at]));
@@ -169,6 +171,12 @@ export const ListeningMode = ({
           </div>
         ))}
       </div>
+      {/* Not shown. It only fetches the next picture, so that it is there when its paragraph begins. */}
+      {upcoming !== undefined && (
+        <div hidden key={upcoming}>
+          <ChapterScene slug={story.slug} name={upcoming} />
+        </div>
+      )}
 
       <header className="listening-head pad">
         <div>

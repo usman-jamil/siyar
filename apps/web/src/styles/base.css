@@ -199,6 +199,13 @@ button {
   background:
     linear-gradient(to top, var(--bg), #15100e00 34%), linear-gradient(to left, #15100ed9, #15100e00 62%);
 }
+/* On a phone the title runs over the brighter part of the picture. */
+@media (max-width: 640px) {
+  .cover::after,
+  [dir='rtl'] .cover::after {
+    background: linear-gradient(to top, var(--bg), #15100ea6 38%, #15100e73 62%, #15100e00 88%);
+  }
+}
 .cover-text {
   position: absolute;
   z-index: 2;

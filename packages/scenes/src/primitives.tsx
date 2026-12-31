@@ -15,6 +15,14 @@ export const Sky = ({ stops }: { stops: Stop[] }) => {
   );
 };
 
+/** A finished picture file, 16:9, in place of a drawing. */
+export const Picture = ({ src }: { src: string }) => <image href={src} width="1600" height="900" />;
+/** One picture of a story, as a component. */
+export const picture = (src: string) => () => <Picture src={src} />;
+
+/** `tile` asks for the small file of a cover, for the cards of the home page. */
+export type CoverProps = { tile?: boolean };
+
 export const Halo = ({
   x,
   y,

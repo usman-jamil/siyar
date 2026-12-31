@@ -83,10 +83,10 @@ packages/scenes/               project "scenes". Cover drawings
   src/primitives.tsx           Sky, Ridge, Dunes, Palm, Tent, Jar, Sword, Ship ...
   src/gradients.tsx            useLinearGradient, useGlow
   src/helpers.tsx              random(seed), repeat, each, round
-  src/scenes/<slug>.tsx        one drawing per story
+  src/scenes/<slug>.tsx        one cover per story: a picture, with light and dust that move
+  src/pictures/<slug>/         the picture files. cover, cover-small, and one per section and paragraph
   src/chapters/<slug>.tsx      pictures inside a story, by section and paragraph. index.ts lists and loads them
-  src/stage.tsx                Land, Room, FirstMosque, Hall: the settings for those pictures
-  src/props.tsx                Lamp, Page, Saddle, Fort, Town ...: the objects in them
+  src/stage.tsx, src/props.tsx settings and objects of the earlier drawings. No picture uses them now
   src/scenes.css               mirroring for Urdu, and all movement
 
 apps/web/                      project "web"
@@ -117,6 +117,7 @@ deploy/names.env               real Azure names. Ignored by Git: never commit or
 .github/workflows/deploy-site.yml  publishes to $web/siyar/ on a prod-* tag. Shared container: never write outside siyar/
 
 docs/review-guide.md           what was checked in the stories and what is still open
+docs/picture-guide.md          rules, framing and making of the pictures
 docs/audio-guide.md            narrators, sounds, mixing, credits and where the recordings stand
 docs/audio-mix-example.py      the mix of the approved trial, as an example
 docs/audio-mix-story.py        mixes a full story from its script and writes its caption times
@@ -158,7 +159,7 @@ Dependencies go one way: `web` uses `scenes` and `content`. `api` uses only the 
 3. Write for the ear: short sentences, plain words, no brackets, no abbreviations a voice would stumble on.
 4. Write `intro` as 7 to 10 lines, about 40 seconds. The second to last line is the name, and the last is the closing line.
 5. Record doubts, omissions and weak reports in `review_notes`.
-6. Draw the cover: add `packages/scenes/src/scenes/<slug>.tsx` and register it in `src/index.tsx`. Without it the tile is empty.
+6. Make the cover and the pictures: see below. Add `packages/scenes/src/scenes/<slug>.tsx` and register it in `src/index.tsx`. Without it the tile is empty.
 7. Run `npx nx share-images web`, so that shared links show the cover.
 8. Run `npm run check`, then look at the home page and the story page in both languages.
 
@@ -166,23 +167,17 @@ A later scholar has `category: scholar` and his own shelf, so that nobody takes 
 
 An article about an idea has `category: foundation` and stands on the Foundations shelf. It needs `about` and `main_sources` in place of life dates, and `key_events` only if it has dates. The section order above does not apply. No prophet, angel, Adam or Iblis is ever drawn or hinted at, not even as a light in the shape of a figure. Say plainly what the Quran says, what is a report and what is the writer's own reflection.
 
-### Draw or change a cover
+### Make or change a picture
 
-- The box is 1600 x 900. Put the subject on the right, around x = 1180, and keep the left third quiet, because the title sits there. In Urdu the whole drawing is mirrored by CSS, so never put lettering in it.
-- Phones show only the right part. Check at 390 px wide.
-- Use the primitives first. Add a new one to `primitives.tsx` only if two scenes need it. Otherwise keep it in the scene's own file.
-- Use `random(seed)`, never `Math.random()`. The drawing must be the same at build time and in the browser.
-- Gradient ids come from the hooks in `gradients.tsx`. The same scene is on the page several times, so fixed ids would clash.
-- Movement: give a group the class `drift`, `sway`, `flick`, `bob`, `wave`, `pulse`, `tide`, `tide2` or `dust`. It runs only inside an element with the class `live`, in 5-second loops. A CSS animation replaces the `transform` attribute, so put the class on an inner `<g>` when the outer one has a `transform`.
-- Check the period. The Companions lived in the late 6th and 7th centuries. The Dome of the Rock, minarets and curved Ottoman swords came later.
+Read `docs/picture-guide.md` first. Pictures are made with an image model and cost credits, so tell the owner the price before making them.
 
-### Draw the pictures inside a story
-
-- Each story has its pictures in `packages/scenes/src/chapters/<slug>.tsx`, as `scenes`. A key such as `'3.5'` is section 3, paragraph 5. List the same keys in `chapters/index.ts`, in order. It loads the drawings only with their story, so never import a chapter file from anywhere else.
-- The rules for covers apply. Start with `Land`, `Room`, `FirstMosque` or `Hall` from `stage.tsx`, then add objects from `props.tsx` and `primitives.tsx`.
-- Paragraph 0 is the picture of a section, and every section needs one. The reading page shows it above the heading. Other keys appear only in the listening mode, when the voice reaches that paragraph, so check them when paragraphs are added or removed.
-- Only the lower part of the drawing is sure to be seen on wide screens. Keep the subject below y = 350, and small things above y = 850, because the listening mode fades out at the bottom.
-- Beds, cloaks and armour are drawn folded or flat, so that nobody seems to lie under them.
+- Rule 1 covers every generated picture too. Image models add people, animals and false writing unasked, so look at each one enlarged and brightened, also in the dark corners.
+- The box is 1600 x 900. The subject stands on the right, around x = 1180, and the left third is quiet, because the title sits there. In Urdu the whole picture is mirrored by CSS, so there is never lettering in it.
+- Covers: `cover.webp` at 2048 px, and `cover-small.webp` at 640 px for the cards of the home page. Phones show only the right part. Check at 390 px wide. A cover that reaches high into the sky goes into `tall` in `src/index.tsx`.
+- Inside a story: `pictures/<slug>/3.5.webp` is section 3, paragraph 5. Name it in `src/chapters/<slug>.tsx` and list the same keys in `chapters/index.ts`, in order. That file loads the pictures only with their story, so never import a chapter file from anywhere else.
+- Paragraph 0 is the picture of a section, and every section needs one. The reading page shows it above the heading. Other keys appear only in the listening mode, when the voice reaches that paragraph, so check them when paragraphs are added or removed. The next picture is fetched while the present one is shown.
+- Only the lower part is sure to be seen on wide screens. Keep the subject below y = 350, and small things above y = 850, because the listening mode fades out at the bottom.
+- Movement on a cover: `Halo` with the class `pulse` on the light in the picture, and `Dust`. It runs only inside an element with the class `live`, in 5-second loops. Give `Halo` a new place when the cover changes. Use `random(seed)`, never `Math.random()`, and take gradient ids from `gradients.tsx`.
 
 ### Change interface text
 

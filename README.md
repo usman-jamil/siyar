@@ -40,7 +40,7 @@ contents/
   <lang>/audio/<slug>/      Recordings: intro.mp3 and story.mp3
 packages/
   content/                  Node scripts that turn contents/ into data for the site
-  scenes/                   The cover drawings, as React SVG components
+  scenes/                   The covers and the pictures inside the stories
 apps/
   web/                      The React 19 site
 docs/
@@ -73,7 +73,7 @@ Please do not add stories from memory, from social media or from a page that nam
 
 ## Write a story
 
-Create two files with the same name, `contents/en/<slug>.md` and `contents/ur/<slug>.md`. Copying an existing pair is the easiest start. The new story also needs a cover drawing. See [CLAUDE.md](CLAUDE.md#add-a-story) for the steps.
+Create two files with the same name, `contents/en/<slug>.md` and `contents/ur/<slug>.md`. Copying an existing pair is the easiest start. The new story also needs a cover and pictures. See [CLAUDE.md](CLAUDE.md#add-a-story) for the steps.
 
 ### Fields in the English file
 

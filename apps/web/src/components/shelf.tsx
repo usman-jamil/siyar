@@ -31,7 +31,7 @@ const StoryTile = ({ story }: { story: StoryCard }) => {
       onPointerLeave={() => setLive(false)}
     >
       <div className="tile-picture">
-        <Scene slug={story.slug} />
+        <Scene slug={story.slug} tile />
         <PlayIntroButton story={story} compact />
       </div>
       <h3>

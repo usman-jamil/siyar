@@ -1,5 +1,6 @@
 import { use, type ComponentType } from 'react';
 import { chapters } from './chapters/index.ts';
+import type { CoverProps } from './primitives.tsx';
 import { AbuBakrAlSiddiq } from './scenes/abu-bakr-al-siddiq.tsx';
 import { AlGhazali } from './scenes/al-ghazali.tsx';
 import { AlKhansa } from './scenes/al-khansa.tsx';
@@ -17,7 +18,7 @@ import { UmmSulaymBintMilhan } from './scenes/umm-sulaym-bint-milhan.tsx';
 import { UthmanIbnAffan } from './scenes/uthman-ibn-affan.tsx';
 
 /** One cover per story, keyed by the story's slug. No people and no animals in any of them. */
-const scenes: Record<string, ComponentType> = {
+const scenes: Record<string, ComponentType<CoverProps>> = {
   'abu-bakr-al-siddiq': AbuBakrAlSiddiq,
   'al-ghazali': AlGhazali,
   'al-khansa': AlKhansa,
@@ -34,18 +35,26 @@ const scenes: Record<string, ComponentType> = {
   'uthman-ibn-affan': UthmanIbnAffan,
 };
 
+/** Covers whose subject reaches high into the sky: a wide frame then cuts off ground instead of sky. */
+const tall = new Set(['khalid-ibn-al-walid']);
+
 export const sceneSlugs = Object.keys(scenes);
 
 /**
  * The cover of a story, drawn in a 1600 x 900 box with its subject on the right.
  * It is decoration, so it is hidden from screen readers. The title beside it carries the meaning.
  */
-export const Scene = ({ slug }: { slug: string }) => {
+export const Scene = ({ slug, tile }: { slug: string } & CoverProps) => {
   const Drawing = scenes[slug];
   if (!Drawing) return null;
   return (
-    <svg className="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-      <Drawing />
+    <svg
+      className="scene"
+      viewBox="0 0 1600 900"
+      preserveAspectRatio={tall.has(slug) ? 'xMaxYMin slice' : 'xMaxYMid slice'}
+      aria-hidden="true"
+    >
+      <Drawing tile={tile} />
     </svg>
   );
 };
@@ -63,6 +72,12 @@ export const chapterSceneAt = (slug: string, starts: number[], block: number): s
     const [section = 0, paragraph = 0] = key.split('.').map(Number);
     return (starts[section - 1] ?? Infinity) + paragraph <= block;
   });
+
+/** The picture after this one, so that it can be fetched before it is needed. An empty name is the cover. */
+export const nextChapterScene = (slug: string, name: string): string | undefined => {
+  const at = chapters[slug]?.at ?? [];
+  return at[at.indexOf(name) + 1];
+};
 
 /** The picture that opens a section, if it has one. */
 export const sectionScene = (slug: string, section: number): string | undefined =>

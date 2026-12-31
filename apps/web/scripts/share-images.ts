@@ -26,7 +26,11 @@ const vite = await createServer({ root, server: { middlewareMode: true, ws: fals
 const { cards } = (await vite.ssrLoadModule(
   '/scripts/share-cards.tsx',
 )) as typeof import('./share-cards.tsx');
-const pictures = cards(dataUrl(icon));
+// Vite names picture files outside apps/web by their full path. The page drawn below is itself a file.
+const pictures = cards(dataUrl(icon)).map(({ name, html }) => ({
+  name,
+  html: html.replaceAll('"/@fs/', '"file:///'),
+}));
 await vite.close();
 
 const styles = [
