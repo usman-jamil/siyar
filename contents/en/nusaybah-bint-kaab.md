@@ -4,7 +4,7 @@ order: 6
 language: en
 status: draft-awaiting-proofread
 published: null
-banner_priority: 3
+banner_priority: 4
 name:
   short: "Nusaybah"
   full: "Nusaybah bint Ka'b (Umm Umarah)"

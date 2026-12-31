@@ -4,7 +4,7 @@ order: 2
 language: en
 status: draft-awaiting-proofread
 published: null
-banner_priority: 2
+banner_priority: 3
 name:
   short: "Umar"
   full: "Umar ibn al-Khattab"

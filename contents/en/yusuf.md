@@ -4,6 +4,7 @@ order: 15
 language: en
 status: proofread-by-owner
 published: null
+banner_priority: 1
 name:
   short: "Yusuf"
   full: "Yusuf, son of Yaqub, peace be upon them"

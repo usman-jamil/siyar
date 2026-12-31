@@ -4,7 +4,7 @@ order: 5
 language: en
 status: draft-awaiting-proofread
 published: null
-banner_priority: 1
+banner_priority: 2
 name:
   short: "Khalid"
   full: "Khalid ibn al-Walid"

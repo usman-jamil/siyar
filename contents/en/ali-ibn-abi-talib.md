@@ -4,7 +4,7 @@ order: 4
 language: en
 status: draft-awaiting-proofread
 published: null
-banner_priority: 5
+banner_priority: 6
 name:
   short: "Ali"
   full: "Ali ibn Abi Talib"
