@@ -7,7 +7,7 @@ import { Dust, Halo, Picture } from '../primitives.tsx';
 export const NusaybahBintKaab = ({ tile }: CoverProps) => (
   <>
     <Picture src={tile ? small : cover} />
-    <Halo x={1010} y={90} r={300} color="#ffdc96" opacity={0.25} className="pulse" />
+    <Halo x={1450} y={210} r={300} color="#ffdc96" opacity={0.25} className="pulse" />
     <Dust seed={126} color="#ffd9a0" />
   </>
 );

@@ -35,7 +35,7 @@ export const scenes = {
   '5.0': picture(at5_0),
   // "On a shelf in your home."
   '5.3': picture(at5_3),
-  // Copies for every land.
+  // The finished book, and the pages it was copied from.
   '5.5': picture(at5_5),
   // The closed house.
   '5.7': picture(at5_7),
