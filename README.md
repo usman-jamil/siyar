@@ -77,22 +77,23 @@ Create two files with the same name, `contents/en/<slug>.md` and `contents/ur/<s
 
 ### Fields in the English file
 
-| Field                            | Needed | Meaning                                                        |
-| -------------------------------- | ------ | -------------------------------------------------------------- |
-| `slug`                           | yes    | Same as the file name. Becomes the web address                 |
-| `language`                       | yes    | `en`                                                           |
-| `order`                          | yes    | Place on the shelf                                             |
-| `published`                      | yes    | `2027-01-31`, or `null`. The five newest are in the banner     |
-| `banner_priority`                | no     | Decides the banner when dates are equal. 1 comes first         |
-| `category`                       | yes    | `sahabi`, `sahabia`, `scholar` or `foundation`                 |
-| `name.short`, `name.full`        | yes    | Title, and full name                                           |
-| `tagline`                        | yes    | One line under the title                                       |
-| `intro`                          | yes    | The spoken introduction, one breath per line                   |
-| `tribe`, `clan`                  | tribe  | Facts beside the story. Not for a scholar                      |
-| `known_for`                      | yes    | Only for a scholar, in place of `tribe` and `accepted_islam`   |
-| `about`, `main_sources`          | yes    | Only for a foundation, in place of all the life facts          |
-| `born`, `accepted_islam`, `died` | yes    | Each has `when`. `born` and `died` also have `where`           |
-| `key_events`                     | yes    | Timeline, a list of `{year, event}`. Optional for a foundation |
+| Field                                 | Needed | Meaning                                                                     |
+| ------------------------------------- | ------ | --------------------------------------------------------------------------- |
+| `slug`                                | yes    | Same as the file name. Becomes the web address                              |
+| `language`                            | yes    | `en`                                                                        |
+| `order`                               | yes    | Place on the shelf                                                          |
+| `published`                           | yes    | `2027-01-31`, or `null`. The five newest are in the banner                  |
+| `banner_priority`                     | no     | Decides the banner when dates are equal. 1 comes first                      |
+| `category`                            | yes    | `prophet`, `sahabi`, `sahabia`, `scholar` or `foundation`                   |
+| `name.short`, `name.full`             | yes    | Title, and full name                                                        |
+| `tagline`                             | yes    | One line under the title                                                    |
+| `intro`                               | yes    | The spoken introduction, one breath per line                                |
+| `tribe`, `clan`                       | tribe  | Facts beside the story. Not for a scholar                                   |
+| `known_for`                           | yes    | For a scholar, in place of `tribe` and `accepted_islam`. Also for a prophet |
+| `about`, `main_sources`               | yes    | Only for a foundation, in place of all the life facts                       |
+| `people`, `known_for`, `main_sources` | yes    | Only for a prophet, in place of all the life facts                          |
+| `born`, `accepted_islam`, `died`      | yes    | Each has `when`. `born` and `died` also have `where`                        |
+| `key_events`                          | yes    | Timeline, a list of `{year, event}`. Optional for a foundation or a prophet |
 
 The other fields (`status`, `praise_by_the_prophet`, `quran_links`, `illustration_notes`, `review_notes` and so on) are for editors. The site does not show them, but anyone can read them here.
 
@@ -106,7 +107,7 @@ Write the translation below the comment in `contents/ur/<slug>.md`. Until there 
 
 - Keep every reference mark. The list itself comes from the English file.
 - Take Quran and hadith lines from an established Urdu translation.
-- To translate the facts and the timeline as well, copy `tribe`, `clan`, `born`, `accepted_islam`, `died` and `key_events` (for a scholar `known_for`, `born`, `died` and `key_events`, for a foundation `about` and `main_sources`) into the Urdu file and translate their values.
+- To translate the facts and the timeline as well, copy `tribe`, `clan`, `born`, `accepted_islam`, `died` and `key_events` (for a scholar `known_for`, `born`, `died` and `key_events`, for a foundation `about` and `main_sources`, for a prophet `people`, `known_for` and `main_sources`) into the Urdu file and translate their values.
 
 ## Add recordings
 

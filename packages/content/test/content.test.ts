@@ -232,6 +232,28 @@ test('a foundation says what it is about and needs no life dates or timeline', (
   assert.equal(site({ 'en/a.md': article, 'ur/a.md': translated }).stories.ur[0]!.factsLang, 'ur');
 });
 
+test('a prophet has his people and what he is known for, and no dates', () => {
+  const story = english('a')
+    .replace(
+      'category: sahabi',
+      'category: prophet\npeople: A people\nknown_for: Patience\nmain_sources: The Quran',
+    )
+    .replace(/^(tribe|clan|born|died|accepted_islam):.*\n/gm, '')
+    .replace(/^key_events:.*\n(?: +-.*\n)*/m, '');
+  const { stories, errors } = site({ 'en/a.md': story, 'ur/a.md': urdu('a') });
+  assert.deepEqual(errors, []);
+  assert.deepEqual(
+    stories.en[0]!.facts.map((f) => f.key),
+    ['people', 'knownFor', 'mainSources'],
+  );
+  assert.equal(stories.ur[0]!.factsLang, 'en');
+  const translated = urdu('a').replace(
+    'language: ur',
+    'language: ur\npeople: x\nknown_for: y\nmain_sources: z',
+  );
+  assert.equal(site({ 'en/a.md': story, 'ur/a.md': translated }).stories.ur[0]!.factsLang, 'ur');
+});
+
 test('a scholar has a known_for fact and needs no tribe or acceptance of Islam', () => {
   const scholar = english('a')
     .replace('category: sahabi', 'category: scholar\nknown_for: A book')

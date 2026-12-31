@@ -39,6 +39,7 @@ Do not change a voice without asking.
 
 - Imam al-Ghazali was added on 29 December 2026. Both covers (40 s in English, 45 s in Urdu) are approved. Both full stories are recorded and in `contents/`: 10:11 in English, 13:01 in Urdu, for 10,248 credits. The owner has approved them. No new sounds were needed.
 - The Prophets and The Divine Question: both covers are recorded in both languages and are in `contents/`, for 924 credits. The Prophets is 44 s in English and 49 s in Urdu, The Divine Question 41 s and 43 s. All four full stories are recorded and in `contents/`, for 28,469 credits. The Prophets is 12:22 in English and 17:13 in Urdu, The Divine Question 14:52 and 18:19. Released with prod-0.4 on 30 December 2026. No new sounds were needed.
+- Yusuf: complete and in `contents/`, in both languages. The covers cost 528 credits, last 48 s in English and 51 s in Urdu, and the owner has approved them. The stories cost 16,895 credits and last 15:58 in English and 20:27 in Urdu. The owner approved them for release prod-0.8. No new sounds were made.
 
 What to look at in the texts while listening is in `docs/review-guide.md`, under "Noticed while recording".
 

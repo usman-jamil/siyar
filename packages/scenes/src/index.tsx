@@ -16,6 +16,7 @@ import { UmarIbnAlKhattab } from './scenes/umar-ibn-al-khattab.tsx';
 import { UmmHaramBintMilhan } from './scenes/umm-haram-bint-milhan.tsx';
 import { UmmSulaymBintMilhan } from './scenes/umm-sulaym-bint-milhan.tsx';
 import { UthmanIbnAffan } from './scenes/uthman-ibn-affan.tsx';
+import { Yusuf } from './scenes/yusuf.tsx';
 
 /** One cover per story, keyed by the story's slug. No people and no animals in any of them. */
 const scenes: Record<string, ComponentType<CoverProps>> = {
@@ -33,6 +34,7 @@ const scenes: Record<string, ComponentType<CoverProps>> = {
   'umm-haram-bint-milhan': UmmHaramBintMilhan,
   'umm-sulaym-bint-milhan': UmmSulaymBintMilhan,
   'uthman-ibn-affan': UthmanIbnAffan,
+  yusuf: Yusuf,
 };
 
 /** Covers whose subject reaches high into the sky: a wide frame then cuts off ground instead of sky. */

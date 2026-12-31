@@ -4,8 +4,9 @@ import { createContext, use } from 'react';
 const ur = {
   dir: 'rtl',
   description:
-    'صحابہ کرام، صحابیات اور بعد کے اہلِ علم کی زندگی کی کہانیاں، اور بنیادی تصورات پر مضامین، اردو اور انگریزی میں، مکمل حوالوں کے ساتھ۔',
+    'انبیائے کرام، صحابہ کرام، صحابیات اور بعد کے اہلِ علم کی زندگی کی کہانیاں، اور بنیادی تصورات پر مضامین، اردو اور انگریزی میں، مکمل حوالوں کے ساتھ۔',
   latest: 'تازہ ترین کہانیاں',
+  prophets: 'انبیائے کرام',
   men: 'صحابہ کرام',
   women: 'صحابیات',
   scholars: 'اہلِ علم',
@@ -50,6 +51,7 @@ const ur = {
     acceptedIslam: 'قبولِ اسلام',
     died: 'وفات',
     about: 'موضوع',
+    people: 'قوم',
     mainSources: 'بنیادی مآخذ',
   } as Record<Story['facts'][number]['key'], string>,
 };
@@ -57,8 +59,9 @@ const ur = {
 const en: typeof ur = {
   dir: 'ltr',
   description:
-    'Life stories of the men and women who were Companions of the Prophet, and of later scholars, and articles on the ideas behind them, in Urdu and English, with full references.',
+    'Life stories of the prophets, of the men and women who were Companions of the Prophet, and of later scholars, and articles on the ideas behind them, in Urdu and English, with full references.',
   latest: 'Latest stories',
+  prophets: 'The prophets',
   men: 'The men',
   women: 'The women',
   scholars: 'Scholars',
@@ -104,6 +107,7 @@ const en: typeof ur = {
     acceptedIslam: 'Accepted Islam',
     died: 'Died',
     about: 'What it is about',
+    people: 'His people',
     mainSources: 'Main sources',
   },
 };

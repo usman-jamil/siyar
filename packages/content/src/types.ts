@@ -29,8 +29,8 @@ export type Caption = {
   at?: number;
 };
 
-/** The shelf of a story. A scholar is not a Companion, and a foundation is an article about an idea. Both have other facts. */
-export const CATEGORIES = ['sahabi', 'sahabia', 'scholar', 'foundation'] as const;
+/** The shelf of a story. A scholar is not a Companion, a foundation is an article about an idea, and a prophet stands apart from all of them. Each has its own facts. */
+export const CATEGORIES = ['prophet', 'sahabi', 'sahabia', 'scholar', 'foundation'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 /** What the home page needs. */
@@ -62,7 +62,7 @@ export type Story = StoryCard & {
   /** Language of the facts, the timeline and the references. */
   factsLang: Lang;
   facts: {
-    key: 'tribe' | 'knownFor' | 'born' | 'acceptedIslam' | 'died' | 'about' | 'mainSources';
+    key: 'tribe' | 'knownFor' | 'born' | 'acceptedIslam' | 'died' | 'about' | 'people' | 'mainSources';
     value: string;
   }[];
   /** Empty for an article that has no dates. */

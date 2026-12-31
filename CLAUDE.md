@@ -4,7 +4,7 @@ Guidance for Claude Code in this repository. The README explains the project to 
 
 ## What this is
 
-A static website of life stories of the Companions of the Prophet ﷺ, and of later scholars, with articles on core ideas, in Urdu (default) and English. It is written for young readers and to be listened to. Netflix-like home page: a rotating banner of the five newest stories, then every story as a tile. Each story has a spoken introduction, a full read-aloud, and its own references.
+A static website of life stories of the prophets, of the Companions of the Prophet ﷺ, and of later scholars, with articles on core ideas, in Urdu (default) and English. It is written for young readers and to be listened to. Netflix-like home page: a rotating banner of the five newest stories, then every story as a tile. Each story has a spoken introduction, a full read-aloud, and its own references.
 
 - React 19, TypeScript, Vite, React Router
 - Nx workspace with npm workspaces
@@ -138,7 +138,7 @@ Dependencies go one way: `web` uses `scenes` and `content`. `api` uses only the 
 - An Urdu file with no paragraph shows the English body and a notice (`bodyLang` is `en`).
 - Markdown only sees `[^id]` as a reference when the same file defines it. The Urdu file does not repeat the list, so `parseBody` adds the English list to the end. Keep that when changing the parser.
 - References are numbered by first use in the text, not by their order in the list.
-- An Urdu file shows its own facts only when it has both `tribe` and `key_events`. For a scholar it is `known_for` and `key_events`, and for a foundation `about` and `main_sources`. Otherwise the English facts are shown, marked with `lang="en"`.
+- An Urdu file shows its own facts only when it has both `tribe` and `key_events`. For a scholar it is `known_for` and `key_events`, for a foundation `about` and `main_sources`, and for a prophet `people`, `known_for` and `main_sources`. Otherwise the English facts are shown, marked with `lang="en"`.
 - The banner takes the five newest by `published`. Equal dates fall back to `banner_priority`, then `order`.
 - Editor fields such as `review_notes` must never reach the JSON.
 - These files run in Node without a build. Only erasable TypeScript works: no `enum`, no `namespace`, no constructor parameter properties. Imports end in `.ts`.
@@ -166,6 +166,8 @@ Dependencies go one way: `web` uses `scenes` and `content`. `api` uses only the 
 A later scholar has `category: scholar` and his own shelf, so that nobody takes him for a Companion. He needs `known_for` in place of `tribe` and `accepted_islam`, and the section order above does not apply. Say in the text what he wrote himself, what others report and where Muslims differ. Do not rule on those differences.
 
 An article about an idea has `category: foundation` and stands on the Foundations shelf. It needs `about` and `main_sources` in place of life dates, and `key_events` only if it has dates. The section order above does not apply. No prophet, angel, Adam or Iblis is ever drawn or hinted at, not even as a light in the shape of a figure. Say plainly what the Quran says, what is a report and what is the writer's own reflection.
+
+A story of a prophet has `category: prophet` and stands on the Prophets shelf. It needs `people`, `known_for` and `main_sources` in place of life dates. Tell it from the Quran first, then from sound hadith. Name a commentator when a detail comes only from him. The usual sections are his people, the call, the test, how Allah helped him, his prayer, what the Prophet ﷺ said about him, what we do not know, and what stays with us. Popular details without a sound source go into "what we do not know" or are left out. The rule on drawing is the same as for a foundation, and covers the family of a prophet too.
 
 ### Make or change a picture
 
