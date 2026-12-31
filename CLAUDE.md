@@ -117,6 +117,7 @@ deploy/names.env               real Azure names. Ignored by Git: never commit or
 .github/workflows/deploy-site.yml  publishes to $web/siyar/ on a prod-* tag. Shared container: never write outside siyar/
 
 docs/review-guide.md           what was checked in the stories and what is still open
+docs/content-structure.md      structure of each category, and the sequence of the prophets and surahs, as the owner decided. Ask before changing it
 docs/picture-guide.md          rules, framing and making of the pictures
 docs/audio-guide.md            narrators, sounds, mixing, credits and where the recordings stand
 docs/audio-mix-example.py      the mix of the approved trial, as an example
