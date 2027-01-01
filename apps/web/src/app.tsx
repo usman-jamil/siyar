@@ -1,5 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { Component, Suspense, useEffect, useLayoutEffect, type ReactNode } from 'react';
+import type { Category } from '@siyar/content/types';
+import { Component, Suspense, useEffect, useLayoutEffect, useState, type ReactNode } from 'react';
 import { Route, Routes, useLocation, useNavigationType } from 'react-router';
 import { IntroProvider } from './components/intro-player.tsx';
 import { SiteFooter } from './components/site-footer.tsx';
@@ -15,6 +16,8 @@ export const App = () => {
   const { pathname } = useLocation();
   const lang = langOf(pathname);
   const t = strings[lang];
+  // Kept here, so that it is still chosen after reading a story or changing the language.
+  const [category, setCategory] = useState<Category | null>(null);
   useDocumentLanguage(lang);
   useScrollToTop();
 
@@ -22,13 +25,13 @@ export const App = () => {
     <LangContext value={lang}>
       <QueryClientProvider client={queryClient}>
         <IntroProvider key={lang}>
-          <SiteHeader />
+          <SiteHeader category={category} onCategory={setCategory} />
           <PageErrorBoundary key={pathname} message={t.failed}>
             <Suspense fallback={<p className="message pad">{t.loading}</p>}>
               <Routes>
-                <Route path="/" element={<HomePage />} />
+                <Route path="/" element={<HomePage category={category} />} />
                 <Route path="/stories/:slug" element={<StoryPage />} />
-                <Route path="/en" element={<HomePage />} />
+                <Route path="/en" element={<HomePage category={category} />} />
                 <Route path="/en/stories/:slug" element={<StoryPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>

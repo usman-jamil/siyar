@@ -1,4 +1,4 @@
-import type { StoryCard } from '@siyar/content/types';
+import type { Category, StoryCard } from '@siyar/content/types';
 import { Scene } from '@siyar/scenes';
 import { useState, type CSSProperties } from 'react';
 import { Link } from 'react-router';
@@ -7,11 +7,15 @@ import { storyPath } from '../routes.ts';
 import { PlayIntroButton } from './intro-player.tsx';
 import { TileLikes } from './likes.tsx';
 
+/** The shelves of the home page, from top to bottom. */
+export const shelfOrder: Category[] = ['prophet', 'sahabi', 'sahabia', 'scholar', 'foundation'];
+export const shelvesId = 'stories';
+
 export const Shelf = ({ title, stories }: { title: string; stories: StoryCard[] }) => (
-  <section className="shelf pad">
-    <h2>{title}</h2>
+  <section className="shelf">
+    <h2 className="pad">{title}</h2>
     <div
-      className="shelf-grid"
+      className="shelf-grid pad"
       style={{ '--columns': Math.min(6, Math.max(4, stories.length)) } as CSSProperties}
     >
       {stories.map((story) => (

@@ -4,6 +4,7 @@ order: 3
 language: en
 status: draft-awaiting-proofread
 published: null
+banner_priority: 5
 name:
   short: "Uthman"
   full: "Uthman ibn Affan"

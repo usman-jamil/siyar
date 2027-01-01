@@ -90,13 +90,15 @@ test('reports broken references, links, HTML and missing files', () => {
     );
 });
 
-test('puts the five newest stories in the banner', () => {
+test('fills the six places of the banner by banner_priority, then with the newest stories', () => {
   const files: Files = {};
-  for (const n of [1, 2, 3, 4, 5, 6]) {
-    files[`en/s${n}.md`] = english(`s${n}`, { front: `published: 2027-01-0${n}` });
+  const priority: Record<number, number> = { 1: 2, 3: 1 };
+  for (const n of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    const chosen = priority[n] ? `\nbanner_priority: ${priority[n]}` : '';
+    files[`en/s${n}.md`] = english(`s${n}`, { front: `published: 2027-01-0${n}${chosen}` });
     files[`ur/s${n}.md`] = urdu(`s${n}`);
   }
-  assert.deepEqual(site(files).catalogues.ur.latest, ['s6', 's5', 's4', 's3', 's2']);
+  assert.deepEqual(site(files).catalogues.ur.banner, ['s3', 's1', 's8', 's7', 's6', 's5']);
 });
 
 test('picks up a recording from the language folder', () => {

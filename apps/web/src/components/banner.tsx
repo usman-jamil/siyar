@@ -9,9 +9,9 @@ import { PlayIntroButton, useIntro } from './intro-player.tsx';
 import { usePageHidden, useReducedMotion } from './use-media.ts';
 
 /** Keep in step with the `banner-fill` animation in banner.css. */
-const SLIDE_MS = 5000;
+const SLIDE_MS = 10_000;
 
-/** The newest stories, five seconds each. It is a normal sideways scroller, so swiping works without extra code. */
+/** The chosen stories, ten seconds each. It is a normal sideways scroller, so swiping works without extra code. */
 export const Banner = ({ stories }: { stories: StoryCard[] }) => {
   const { lang, t } = useLang();
   const track = useRef<HTMLDivElement>(null);
@@ -35,7 +35,7 @@ export const Banner = ({ stories }: { stories: StoryCard[] }) => {
   const advance = useEffectEvent(() => goTo(current + 1));
   useEffect(() => {
     if (!running) return;
-    // Starting again on every change of slide gives a swiped slide its full five seconds.
+    // Starting again on every change of slide gives a swiped slide its full time.
     const timer = setTimeout(advance, SLIDE_MS);
     return () => clearTimeout(timer);
   }, [running, current]);
@@ -70,7 +70,7 @@ export const Banner = ({ stories }: { stories: StoryCard[] }) => {
   };
 
   return (
-    <section className="banner" aria-roledescription="carousel" aria-label={t.latest}>
+    <section className="banner" aria-roledescription="carousel" aria-label={t.featured}>
       <div className="banner-track" ref={track} tabIndex={0} onKeyDown={onKeyDown}>
         {stories.map((story, i) => (
           <article

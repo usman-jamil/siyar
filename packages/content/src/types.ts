@@ -49,8 +49,8 @@ export type StoryCard = {
 export type Catalogue = {
   /** Every story, in shelf order. */
   stories: StoryCard[];
-  /** Slugs for the banner, newest first. Never more than five. */
-  latest: string[];
+  /** Slugs for the banner, in order. Never more than six. */
+  banner: string[];
 };
 
 /** What a story page needs. */

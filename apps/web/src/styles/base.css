@@ -6,9 +6,23 @@
   --soft: #cdbba6;
   --tile: #38c3b0;
   --on-ink: #1b120e;
+  /* The least height of the header on the home page while scrolling, and how much of it slides away. */
+  --header: 80px;
+  --tucked: 0px;
   --latin: 'Source Sans 3', system-ui, sans-serif;
   --display: 'Reem Kufi', 'Source Sans 3', system-ui, sans-serif;
   --urdu: 'Noto Nastaliq Urdu', 'Source Sans 3', serif;
+}
+@media (max-width: 1120px) {
+  :root {
+    --header: 130px;
+  }
+}
+@media (max-width: 640px) {
+  :root {
+    --header: 110px;
+    --tucked: 68px;
+  }
 }
 * {
   box-sizing: border-box;
@@ -153,6 +167,84 @@ button {
   font-weight: 700;
   line-height: 1.7;
   text-decoration: none;
+}
+/* On the home page the header stays, so that the pills can always be reached. */
+.site-header.home {
+  position: fixed;
+  flex-wrap: wrap;
+  row-gap: 4px;
+  transition: background-color 0.25s;
+}
+.site-header.home.scrolled {
+  background: var(--bg);
+  box-shadow: 0 1px 0 #f7ecdb1f;
+}
+.site-header .pills {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.pills button {
+  flex: none;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #f7ecdb40;
+  border-radius: 22px;
+  background: #15100ecc;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.pills button:hover {
+  border-color: var(--ink);
+}
+.pills [aria-pressed='true'] {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--on-ink);
+}
+/* No room beside the languages: the pills get their own rows. */
+@media (max-width: 1120px) {
+  .site-header.home {
+    row-gap: 10px;
+  }
+  .site-header .pills {
+    order: 3;
+    flex-basis: 100%;
+    justify-content: flex-start;
+  }
+}
+/* The pills need two or three rows on a phone. To leave room for the stories, the name and the languages slide away. */
+@media (max-width: 640px) {
+  .site-header.home {
+    transition:
+      background-color 0.25s,
+      top 0.25s;
+  }
+  .site-header.home.scrolled:not(:has(:is(.brand, .languages a):focus-visible)) {
+    top: calc(-1 * var(--tucked));
+  }
+  /* The long tail of the Urdu name would still hang into view. */
+  .site-header.home.scrolled .brand:not(:focus-visible) {
+    opacity: 0;
+  }
+  .site-header .pills {
+    gap: 6px;
+  }
+  .pills button {
+    padding: 0 13px;
+    font-size: 16px;
+  }
+}
+/* A phone on its side is too low for a header that stays. */
+@media (max-height: 500px) {
+  :root {
+    --header: 0px;
+  }
+  .site-header.home {
+    position: absolute;
+  }
 }
 [lang='en'] .brand {
   font-family: var(--display);

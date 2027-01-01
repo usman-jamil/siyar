@@ -1,16 +1,20 @@
-import type { Lang, Story } from '@siyar/content/types';
+import type { Category, Lang, Story } from '@siyar/content/types';
 import { createContext, use } from 'react';
 
 const ur = {
   dir: 'rtl',
   description:
     'انبیائے کرام، صحابہ کرام، صحابیات اور بعد کے اہلِ علم کی زندگی کی کہانیاں، اور بنیادی تصورات پر مضامین، اردو اور انگریزی میں، مکمل حوالوں کے ساتھ۔',
-  latest: 'تازہ ترین کہانیاں',
-  prophets: 'انبیائے کرام',
-  men: 'صحابہ کرام',
-  women: 'صحابیات',
-  scholars: 'اہلِ علم',
-  foundations: 'بنیادی تصورات',
+  featured: 'نمایاں کہانیاں',
+  filter: 'کہانیوں کی قسم',
+  all: 'تمام',
+  categories: {
+    prophet: 'انبیائے کرام',
+    sahabi: 'صحابہ کرام',
+    sahabia: 'صحابیات',
+    scholar: 'اہلِ علم',
+    foundation: 'بنیادی تصورات',
+  } as Record<Category, string>,
   minutes: (n: number) => `${n} منٹ`,
   playIntro: 'تعارف سنیں',
   intro: 'تعارف',
@@ -60,12 +64,16 @@ const en: typeof ur = {
   dir: 'ltr',
   description:
     'Life stories of the prophets, of the men and women who were Companions of the Prophet, and of later scholars, and articles on the ideas behind them, in Urdu and English, with full references.',
-  latest: 'Latest stories',
-  prophets: 'The prophets',
-  men: 'The men',
-  women: 'The women',
-  scholars: 'Scholars',
-  foundations: 'Foundations',
+  featured: 'Featured stories',
+  filter: 'Kind of story',
+  all: 'All',
+  categories: {
+    prophet: 'The prophets',
+    sahabi: 'The men',
+    sahabia: 'The women',
+    scholar: 'Scholars',
+    foundation: 'Foundations',
+  },
   minutes: (n) => `${n} minutes`,
   playIntro: 'Play introduction',
   intro: 'Introduction',

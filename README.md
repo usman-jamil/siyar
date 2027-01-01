@@ -82,8 +82,8 @@ Create two files with the same name, `contents/en/<slug>.md` and `contents/ur/<s
 | `slug`                                | yes    | Same as the file name. Becomes the web address                              |
 | `language`                            | yes    | `en`                                                                        |
 | `order`                               | yes    | Place on the shelf                                                          |
-| `published`                           | yes    | `2027-01-31`, or `null`. The five newest are in the banner                  |
-| `banner_priority`                     | no     | Decides the banner when dates are equal. 1 comes first                      |
+| `published`                           | yes    | `2027-01-31`, or `null`. Fills places left in the banner                    |
+| `banner_priority`                     | no     | Place in the banner, 1 to 6. 1 comes first                                  |
 | `category`                            | yes    | `prophet`, `sahabi`, `sahabia`, `scholar` or `foundation`                   |
 | `name.short`, `name.full`             | yes    | Title, and full name                                                        |
 | `tagline`                             | yes    | One line under the title                                                    |

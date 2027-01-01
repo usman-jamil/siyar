@@ -26,7 +26,7 @@ From top to bottom. Status: in use.
 
 | Shelf | Urdu | `category` | Stories |
 |---|---|---|---|
-| The prophets | انبیائے کرام | `prophet` | 1 |
+| The prophets | انبیائے کرام | `prophet` | 2 |
 | The men | صحابہ کرام | `sahabi` | 5 |
 | The women | صحابیات | `sahabia` | 6 |
 | Scholars | اہلِ علم | `scholar` | 1 |
@@ -202,3 +202,5 @@ Dates are in Pakistan time.
 | 31 Dec 2026, 12:57 | Yusuf released, with the Prophets shelf | Commit `b61fad7`, `prod-0.8` |
 | 31 Dec 2026, 13:15 | Yusuf put first in the banner | Commit `21c50ef`, `prod-0.9` |
 | 31 Dec 2026, 13:47 | The owner confirmed the sequence of the prophets, and the structure and sequence of the surahs | This file, and the commit that added it |
+| 1 Jan 2027 | The owner chose six stories for the banner, the prophets first and then the four rightly guided caliphs: Adam, Yusuf, Abu Bakr, Umar, Uthman, Ali | `banner_priority` in `contents/en` |
+| 1 Jan 2027 | Adam released, the second story of a prophet, with category pills on the home page | `prod-1.0` |

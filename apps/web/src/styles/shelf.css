@@ -1,8 +1,15 @@
+/* A chosen shelf can be short. The height lets it reach the top of the screen, under the pills. */
+.shelves.filtered {
+  min-height: calc(100svh - var(--header));
+}
 .shelf {
-  padding-block: 22px 20px;
+  padding-block-end: 30px;
 }
 .shelf h2 {
-  margin-bottom: 14px;
+  margin-bottom: 18px;
+  padding-block: 12px;
+  border-block: 1px solid #f7ecdb14;
+  background: #f7ecdb0d;
   font-size: 26px;
 }
 .shelf-grid {
@@ -41,6 +48,19 @@
   z-index: 2;
   inset-inline-end: 10px;
   bottom: 10px;
+  width: 36px;
+  height: 36px;
+}
+.tile-picture .round-button svg {
+  width: 15px;
+  height: 15px;
+}
+/* Looks small, but a finger still gets 48 px. */
+.tile-picture .round-button::before {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
 }
 .tile h3 {
   margin-top: 10px;
@@ -61,6 +81,9 @@
   color: var(--soft);
   font-size: 16px;
   line-height: 1.45;
+}
+[lang='ur'] .shelf h2 {
+  padding-block: 2px 14px;
 }
 [lang='ur'] .tile h3 {
   margin-top: 4px;

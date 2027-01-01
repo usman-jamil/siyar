@@ -1,10 +1,10 @@
 ---
 slug: yusuf
-order: 15
+order: 26
 language: en
 status: proofread-by-owner
 published: null
-banner_priority: 1
+banner_priority: 2
 name:
   short: "Yusuf"
   full: "Yusuf, son of Yaqub, peace be upon them"

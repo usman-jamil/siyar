@@ -4,6 +4,7 @@ order: 1
 language: en
 status: draft-awaiting-proofread
 published: null
+banner_priority: 3
 name:
   short: "Abu Bakr"
   full: "Abu Bakr al-Siddiq"

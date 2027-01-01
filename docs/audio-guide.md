@@ -40,6 +40,7 @@ Do not change a voice without asking.
 - Imam al-Ghazali was added on 29 December 2026. Both covers (40 s in English, 45 s in Urdu) are approved. Both full stories are recorded and in `contents/`: 10:11 in English, 13:01 in Urdu, for 10,248 credits. The owner has approved them. No new sounds were needed.
 - The Prophets and The Divine Question: both covers are recorded in both languages and are in `contents/`, for 924 credits. The Prophets is 44 s in English and 49 s in Urdu, The Divine Question 41 s and 43 s. All four full stories are recorded and in `contents/`, for 28,469 credits. The Prophets is 12:22 in English and 17:13 in Urdu, The Divine Question 14:52 and 18:19. Released with prod-0.4 on 30 December 2026. No new sounds were needed.
 - Yusuf: complete and in `contents/`, in both languages. The covers cost 528 credits, last 48 s in English and 51 s in Urdu, and the owner has approved them. The stories cost 16,895 credits and last 15:58 in English and 20:27 in Urdu. The owner approved them for release prod-0.8. No new sounds were made.
+- Adam: complete in both languages. The introductions are 43 s in English and 48 s in Urdu, for 913 credits. The stories are 12:50 in English and 15:50 in Urdu, for about 26,550 credits with the mixing. The English voice left out the title, so "Adam" was recorded alone and joined to the start. The owner approved the introductions and has not heard the full stories yet. No new sounds were made.
 
 What to look at in the texts while listening is in `docs/review-guide.md`, under "Noticed while recording".
 
@@ -154,7 +155,7 @@ Record one section (`##` or `###` heading) at a time, the title together with th
 - Record one section (`##` heading) at a time. A mistake then costs one section, not a story.
 - `creative_transcribe_audio` on a speech node gives free word timings. It only lines up the script that was sent, so it does **not** prove that the voice said it.
 - Start it only after the speech has finished. Before that it is priced at 165 credits.
-- **The voice can leave out a one-word title.** It happened in four English stories (Uthman, Ali, Khalid, Asma), and the word timings did not show it. Measure whether there is sound at the title. The four titles were recorded alone, for about 13 credits each, and joined to the start.
+- **The voice can leave out a one-word title.** It happened in five English stories (Uthman, Ali, Khalid, Asma, Adam), and the word timings did not show it. Measure whether there is sound at the title. The titles were recorded alone, for about 13 credits each (25 for Adam), and joined to the start.
 - The account runs five jobs at a time. More than that can fail with "Too many concurrent requests" and no audio. Only then send the section again.
 - The same tool on a finished mix is a real check, but costs about 5.5 credits per second, almost as much as the narration. Its estimate was wrong: it said 22 and charged 355. Do not use it on whole stories.
 - `creative_execute_sandbox` has `ffmpeg` and the Python libraries above, so mixing can also be done there.
@@ -164,7 +165,7 @@ Record one section (`##` or `###` heading) at a time, the title together with th
 
 The plan is Creator. Check the balance with `account_get_usage`. They reset around 27 January 2027.
 
-- Speech costs about half a credit per character, tags included.
+- Speech costs one credit per character, tags included. ElevenLabs doubled it: until 31 December 2026 it was half a credit, and every price in this guide before Adam is from that time. Ask for an estimate before each recording.
 - Abu Bakr's two full stories cost about 12,700 credits in one take, sounds included.
 - One take of all 11 stories and introductions in both languages needs about 120,000 credits. This assumes that the four missing translations are 14% longer than the English, like the first seven.
 - That leaves about 38,000 for retakes, roughly a third of the work.

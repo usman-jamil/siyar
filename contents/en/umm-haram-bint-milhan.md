@@ -4,7 +4,6 @@ order: 9
 language: en
 status: draft-awaiting-proofread
 published: null
-banner_priority: 5
 name:
   short: "Umm Haram"
   full: "Umm Haram bint Milhan"

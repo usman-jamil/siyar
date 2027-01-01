@@ -10,7 +10,7 @@ import { CATEGORIES, LANGS } from './types.ts';
 
 /** A calm narrator. Used to work out listening time. */
 const WORDS_PER_MINUTE = 130;
-const BANNER_SIZE = 5;
+const BANNER_SIZE = 6;
 const AUDIO_EXTENSIONS = ['mp3', 'ogg', 'wav'];
 
 type FrontMatter = Record<string, unknown>;
@@ -266,12 +266,12 @@ export const loadSite = (contentsDir: string): Site => {
     };
   });
   const shelf = rank.toSorted((a, b) => a.order - b.order).map((r) => r.slug);
-  // Newest first. Stories with the same date fall back to banner_priority, then to shelf order.
+  // The owner chooses the banner with banner_priority. Places left over go to the newest stories.
   const compare = (a: number, b: number) => (a === b ? 0 : a < b ? -1 : 1);
-  const latest = rank
+  const banner = rank
     .toSorted(
       (a, b) =>
-        b.published.localeCompare(a.published) || compare(a.priority, b.priority) || a.order - b.order,
+        compare(a.priority, b.priority) || b.published.localeCompare(a.published) || a.order - b.order,
     )
     .slice(0, BANNER_SIZE)
     .map((r) => r.slug);
@@ -298,7 +298,7 @@ export const loadSite = (contentsDir: string): Site => {
           errors.push(
             `contents/${story.bodyLang}/${story.slug}.md: links to "${target}.md", which does not exist`,
           );
-    catalogues[lang] = { stories: stories[lang].map(toCard), latest };
+    catalogues[lang] = { stories: stories[lang].map(toCard), banner };
   }
 
   for (const lang of LANGS)

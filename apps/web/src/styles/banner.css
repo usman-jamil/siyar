@@ -53,7 +53,7 @@
   width: 100%;
 }
 .running .banner-dot[aria-current] i::after {
-  animation: banner-fill 5s linear;
+  animation: banner-fill 10s linear;
 }
 @keyframes banner-fill {
   from {

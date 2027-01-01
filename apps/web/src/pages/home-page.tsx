@@ -1,23 +1,27 @@
+import type { Category } from '@siyar/content/types';
 import { Banner } from '../components/banner.tsx';
 import { PageMeta } from '../components/page-meta.tsx';
-import { Shelf } from '../components/shelf.tsx';
+import { Shelf, shelfOrder, shelvesId } from '../components/shelf.tsx';
 import { getCatalogue } from '../content.ts';
 import { useLang } from '../i18n.ts';
 import { siteName } from '../site.ts';
 
-export const HomePage = () => {
+/** With a category, only its shelf is shown under the banner. */
+export const HomePage = ({ category }: { category: Category | null }) => {
   const { lang, t } = useLang();
-  const { stories, latest } = getCatalogue(lang);
+  const { stories, banner } = getCatalogue(lang);
   return (
     <main>
       <PageMeta lang={lang} description={t.description} />
       <h1 className="visually-hidden">{siteName[lang]}</h1>
-      <Banner key={lang} stories={latest.flatMap((slug) => stories.find((s) => s.slug === slug) ?? [])} />
-      <Shelf title={t.prophets} stories={stories.filter((s) => s.category === 'prophet')} />
-      <Shelf title={t.men} stories={stories.filter((s) => s.category === 'sahabi')} />
-      <Shelf title={t.women} stories={stories.filter((s) => s.category === 'sahabia')} />
-      <Shelf title={t.scholars} stories={stories.filter((s) => s.category === 'scholar')} />
-      <Shelf title={t.foundations} stories={stories.filter((s) => s.category === 'foundation')} />
+      <Banner key={lang} stories={banner.flatMap((slug) => stories.find((s) => s.slug === slug) ?? [])} />
+      <div id={shelvesId} className={category ? 'shelves filtered' : 'shelves'}>
+        {shelfOrder
+          .filter((c) => !category || c === category)
+          .map((c) => (
+            <Shelf key={c} title={t.categories[c]} stories={stories.filter((s) => s.category === c)} />
+          ))}
+      </div>
     </main>
   );
 };

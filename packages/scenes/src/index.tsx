@@ -2,6 +2,7 @@ import { use, type ComponentType } from 'react';
 import { chapters } from './chapters/index.ts';
 import type { CoverProps } from './primitives.tsx';
 import { AbuBakrAlSiddiq } from './scenes/abu-bakr-al-siddiq.tsx';
+import { Adam } from './scenes/adam.tsx';
 import { AlGhazali } from './scenes/al-ghazali.tsx';
 import { AlKhansa } from './scenes/al-khansa.tsx';
 import { AliIbnAbiTalib } from './scenes/ali-ibn-abi-talib.tsx';
@@ -21,6 +22,7 @@ import { Yusuf } from './scenes/yusuf.tsx';
 /** One cover per story, keyed by the story's slug. No people and no animals in any of them. */
 const scenes: Record<string, ComponentType<CoverProps>> = {
   'abu-bakr-al-siddiq': AbuBakrAlSiddiq,
+  adam: Adam,
   'al-ghazali': AlGhazali,
   'al-khansa': AlKhansa,
   'ali-ibn-abi-talib': AliIbnAbiTalib,
