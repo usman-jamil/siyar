@@ -3,8 +3,21 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="dark light" />
+    <!-- Dark in both looks, like the picture at the top of every page. -->
     <meta name="theme-color" content="#15100e" />
+    <script>
+      // The look must be known before anything is drawn. Keep in step with src/theme.ts.
+      (() => {
+        let theme = null;
+        try {
+          theme = localStorage.getItem('siyar:theme');
+        } catch {}
+        if (theme !== 'light' && theme !== 'dark')
+          theme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="/src/favicon.svg" />
     <link rel="icon" type="image/png" sizes="192x192" href="/src/icon-192.png" />
     <link rel="apple-touch-icon" href="/src/apple-touch-icon.png" />

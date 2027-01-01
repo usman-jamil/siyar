@@ -8,11 +8,11 @@ body:has(.player) {
   inset: auto 0 0;
   padding-block-end: env(safe-area-inset-bottom);
   background: var(--panel);
-  box-shadow: 0 -6px 24px #0008;
+  box-shadow: 0 -6px 24px var(--shadow);
 }
 .player-progress {
   height: 3px;
-  background: #f7ecdb26;
+  background: var(--line);
 }
 .player-progress i {
   display: block;
@@ -38,7 +38,7 @@ body:has(.player) {
   background: none;
 }
 .player-controls button:not(.round-button):hover {
-  background: #f7ecdb1a;
+  background: var(--hover);
 }
 .player-controls button:not(.round-button) svg {
   flex: none;
@@ -80,7 +80,7 @@ body:has(.player) {
   justify-content: center;
   width: fit-content;
   margin-inline: auto;
-  box-shadow: 0 4px 18px #000a;
+  box-shadow: 0 4px 18px var(--shadow);
 }
 .player-list {
   position: fixed;
@@ -91,11 +91,11 @@ body:has(.player) {
   margin: 0;
   padding: 8px;
   overflow-y: auto;
-  border: 1px solid #f7ecdb26;
+  border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--panel);
   color: var(--ink);
-  box-shadow: 0 10px 40px #000c;
+  box-shadow: 0 10px 40px var(--shadow);
 }
 .player-list button {
   display: block;
@@ -108,10 +108,10 @@ body:has(.player) {
   text-align: start;
 }
 .player-list button:hover {
-  background: #f7ecdb1a;
+  background: var(--hover);
 }
 .player-list [aria-current] {
-  background: #38c3b03d;
+  background: var(--reading);
 }
 @media (max-width: 640px) {
   .player-controls {

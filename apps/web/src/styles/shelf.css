@@ -1,6 +1,6 @@
 /* A chosen shelf can be short. The height lets it reach the top of the screen, under the pills. */
 .shelves.filtered {
-  min-height: calc(100svh - var(--header));
+  min-height: calc(100svh - 68px);
 }
 .shelf {
   padding-block-end: 30px;
@@ -8,8 +8,8 @@
 .shelf h2 {
   margin-bottom: 18px;
   padding-block: 12px;
-  border-block: 1px solid #f7ecdb14;
-  background: #f7ecdb0d;
+  border-block: 1px solid var(--line);
+  background: var(--strip);
   font-size: 26px;
 }
 .shelf-grid {

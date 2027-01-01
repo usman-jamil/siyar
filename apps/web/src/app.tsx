@@ -25,13 +25,13 @@ export const App = () => {
     <LangContext value={lang}>
       <QueryClientProvider client={queryClient}>
         <IntroProvider key={lang}>
-          <SiteHeader category={category} onCategory={setCategory} />
+          <SiteHeader onHome={() => setCategory(null)} />
           <PageErrorBoundary key={pathname} message={t.failed}>
             <Suspense fallback={<p className="message pad">{t.loading}</p>}>
               <Routes>
-                <Route path="/" element={<HomePage category={category} />} />
+                <Route path="/" element={<HomePage category={category} onCategory={setCategory} />} />
                 <Route path="/stories/:slug" element={<StoryPage />} />
-                <Route path="/en" element={<HomePage category={category} />} />
+                <Route path="/en" element={<HomePage category={category} onCategory={setCategory} />} />
                 <Route path="/en/stories/:slug" element={<StoryPage />} />
                 <Route path="*" element={<NotFoundPage />} />
               </Routes>

@@ -21,14 +21,3 @@ export const usePageHidden = () =>
     () => document.hidden,
     () => false,
   );
-
-/** True once the page has moved a little, so the header needs a background of its own. */
-export const useScrolled = () =>
-  useSyncExternalStore(
-    (notify) => {
-      window.addEventListener('scroll', notify, { passive: true });
-      return () => window.removeEventListener('scroll', notify);
-    },
-    () => window.scrollY > 24,
-    () => false,
-  );

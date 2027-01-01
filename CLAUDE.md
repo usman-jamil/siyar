@@ -4,7 +4,7 @@ Guidance for Claude Code in this repository. The README explains the project to 
 
 ## What this is
 
-A static website of life stories of the prophets, of the Companions of the Prophet ﷺ, and of later scholars, with articles on core ideas, in Urdu (default) and English. It is written for young readers and to be listened to. Netflix-like home page: a rotating banner of six chosen stories, then every story as a tile, with pills in the header to show one category. Each story has a spoken introduction, a full read-aloud, and its own references.
+A static website of life stories of the prophets, of the Companions of the Prophet ﷺ, and of later scholars, with articles on core ideas, in Urdu (default) and English. It is written for young readers and to be listened to. Netflix-like home page: a rotating banner of six chosen stories, then every story as a tile, with pills under the banner to show one category. Each story has a spoken introduction, a full read-aloud, and its own references.
 
 - React 19, TypeScript, Vite, React Router
 - Nx workspace with npm workspaces
@@ -210,7 +210,7 @@ Put the file in `contents/<lang>/audio/<slug>/`. The build finds it. No code cha
 
 ## Styling
 
-- Plain CSS, one file per area in `src/styles`, imported in `entry-client.tsx`. Colours are variables in `base.css`. There is one dark look and no theme switch.
+- Plain CSS, one file per area in `src/styles`, imported in `entry-client.tsx`. Colours are variables in `base.css`. There is a dark and a light look. `theme.ts` follows the system until the visitor presses the switch beside the languages, and the small script in `index.html` sets the look before the page is drawn: keep the two in step. Never write a colour for text, lines or surfaces outside the two lists at the top of `base.css`. Whatever lies on a picture stays dark in both looks.
 - Everything works in both directions. Use logical properties (`margin-inline-start`, `inset-inline`), never `left` and `right`, unless it is about the picture itself.
 - Urdu is set in Noto Nastaliq Urdu, which needs a line height of about 2. Set line height for both languages when adding text. Check that nothing is cut off above or below.
 - Set `lang` and `dir` on any element whose language differs from the page.
@@ -228,7 +228,7 @@ Put the file in `contents/<lang>/audio/<slug>/`. The build finds it. No code cha
 - The page scrolls only when the sentence nears the edge of the screen. If the reader scrolls away, it stops following until they come back or press "Back to the voice".
 - The bar at the bottom (`story-player.tsx`) does everything the clicks do, so the keyboard reaches it too.
 - `story.words.json` gives each sentence its time. After a new mix, make it again together with `story.times.json`.
-- The paragraph where a listener stopped is kept in `localStorage` on their device. The stories they liked are kept there too. Nothing else is stored, and only a like is sent.
+- The paragraph where a listener stopped is kept in `localStorage` on their device. The stories they liked are kept there too, and the look if it differs from the system. Nothing else is stored, and only a like is sent.
 
 ## Likes
 

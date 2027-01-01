@@ -39,11 +39,11 @@
 }
 @media (hover: hover) {
   .listening .sentence:hover {
-    background: #f7ecdb1a;
+    background: var(--hover);
   }
 }
 .listening .sentence.reading {
-  background: linear-gradient(#38c3b03d, #38c3b03d) center / 100% var(--mark, 100%) no-repeat;
+  background: linear-gradient(var(--reading), var(--reading)) center / 100% var(--mark, 100%) no-repeat;
 }
 /* Nastaliq letters are taller than their line, so full marks of two lines would overlap. */
 .story-text[lang='ur'] {
@@ -83,7 +83,7 @@
 .story-timeline ol {
   margin: 0;
   padding: 0;
-  border-inline-start: 2px solid #5b463a;
+  border-inline-start: 2px solid var(--edge);
   list-style: none;
 }
 .story-timeline li {
