@@ -1,0 +1,127 @@
+/* The bar stays over the page, so the page ends higher. */
+body:has(.player) {
+  padding-block-end: calc(72px + env(safe-area-inset-bottom));
+}
+.player {
+  position: fixed;
+  z-index: 6;
+  inset: auto 0 0;
+  padding-block-end: env(safe-area-inset-bottom);
+  background: var(--panel);
+  box-shadow: 0 -6px 24px #0008;
+}
+.player-progress {
+  height: 3px;
+  background: #f7ecdb26;
+}
+.player-progress i {
+  display: block;
+  height: 100%;
+  background: var(--tile);
+  transition: inline-size 0.4s;
+}
+.player-controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  min-height: 69px;
+}
+.player-controls button:not(.round-button) {
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+}
+.player-controls button:not(.round-button):hover {
+  background: #f7ecdb1a;
+}
+.player-controls button:not(.round-button) svg {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  fill: currentColor;
+}
+/* "Back" points against the reading direction. */
+[dir='rtl'] .player-step svg {
+  transform: scaleX(-1);
+}
+.player-controls button.player-section:not(.round-button) {
+  display: flex;
+  justify-self: start;
+  gap: 12px;
+  max-width: 100%;
+  padding-inline: 13px;
+}
+.player-section span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  /* The sign ﷺ is much taller than a Latin letter, and this box cuts off what does not fit. */
+  line-height: 2.7;
+  white-space: nowrap;
+}
+.player-end {
+  display: flex;
+  justify-self: end;
+  gap: 6px;
+}
+.player-end bdi {
+  font-family: var(--latin);
+  line-height: 1;
+}
+.player-return {
+  position: absolute;
+  inset-block-end: calc(100% + 14px);
+  inset-inline: 0;
+  justify-content: center;
+  width: fit-content;
+  margin-inline: auto;
+  box-shadow: 0 4px 18px #000a;
+}
+.player-list {
+  position: fixed;
+  inset: auto auto calc(80px + env(safe-area-inset-bottom));
+  inset-inline-start: max(4vw, 16px);
+  width: min(420px, 100vw - 32px);
+  max-height: calc(100svh - 110px);
+  margin: 0;
+  padding: 8px;
+  overflow-y: auto;
+  border: 1px solid #f7ecdb26;
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow: 0 10px 40px #000c;
+}
+.player-list button {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  text-align: start;
+}
+.player-list button:hover {
+  background: #f7ecdb1a;
+}
+.player-list [aria-current] {
+  background: #38c3b03d;
+}
+@media (max-width: 640px) {
+  .player-controls {
+    gap: 4px;
+  }
+  /* The name of the section has no room here. The list still shows it. */
+  .player-section span {
+    display: none;
+  }
+  .player-end {
+    gap: 0;
+  }
+}

@@ -22,9 +22,9 @@ export type StoryAudio = {
   storyTimes?: number[];
 };
 
-/** One subtitle: about a sentence, in the language that is spoken. */
-export type Caption = {
-  text: string;
+/** What a listener can follow and choose. */
+export type Sentence = {
+  c: Inline[];
   /** Second in the recording at which it is spoken. Missing without a recording. */
   at?: number;
 };
@@ -68,7 +68,7 @@ export type Story = StoryCard & {
   /** Empty for an article that has no dates. */
   timeline: { year: string; event: string }[];
   blocks: Block[];
-  /** Subtitles for the listening mode, one list for each block. */
-  captions: Caption[][];
+  /** The text of `blocks` again, divided into sentences: one list for each block. */
+  sentences: Sentence[][];
   references: Inline[][];
 };

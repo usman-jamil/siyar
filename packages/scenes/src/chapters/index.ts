@@ -138,7 +138,7 @@ export const chapters: Record<string, Chapters> = {
     () => import('./al-ghazali.tsx'),
   ),
   'the-prophets': story(
-    ['1.0', '2.0', '3.0', '4.0', '5.0', '5.4', '5.5', '5.6', '5.7', '5.8', '5.9', '6.0', '7.0'],
+    ['1.0', '2.0', '3.0', '4.0', '5.0', '5.4', '5.5', '5.6', '5.7', '5.8', '6.0', '7.0'],
     () => import('./the-prophets.tsx'),
   ),
   'the-divine-question': story(

@@ -32,8 +32,6 @@ export const scenes = {
   '5.7': picture(at5_7),
   // The dark sea, with one light above it.
   '5.8': picture(at5_8),
-  // Different lamps, the same light.
-  '5.9': picture(at1_0),
   // The two mountains that were not brought down.
   '6.0': picture(at6_0),
   // A dark place, and light under the door.

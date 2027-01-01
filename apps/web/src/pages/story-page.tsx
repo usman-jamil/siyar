@@ -1,14 +1,15 @@
 import type { Story } from '@siyar/content/types';
-import { ChapterScene, loadChapterScenes, Scene, sectionScene } from '@siyar/scenes';
-import { Fragment, use, useEffect, useRef, useState } from 'react';
+import { chapterScene, loadChapterScenes, Scene } from '@siyar/scenes';
+import { Fragment, use, type MouseEvent } from 'react';
 import { useParams } from 'react-router';
-import { mediaUrl, narrate, type Narrator } from '../audio/narrate.ts';
-import { PauseIcon, PlayIcon, ScreenIcon, StopIcon } from '../components/icons.tsx';
-import { PlayIntroButton, useIntro } from '../components/intro-player.tsx';
+import { PlayIcon, StopIcon } from '../components/icons.tsx';
+import { PlayIntroButton } from '../components/intro-player.tsx';
 import { LikeButton } from '../components/likes.tsx';
-import { ListeningMode, savedPlace } from '../components/listening-mode.tsx';
 import { PageMeta } from '../components/page-meta.tsx';
-import { RichText, toPlainText } from '../components/rich-text.tsx';
+import { RichText } from '../components/rich-text.tsx';
+import { StoryPicture } from '../components/story-picture.tsx';
+import { StoryPlayer } from '../components/story-player.tsx';
+import { useStoryReader } from '../components/use-story-reader.ts';
 import { loadStory } from '../content.ts';
 import { dirOf, useLang } from '../i18n.ts';
 import { NotFoundPage } from './not-found-page.tsx';
@@ -25,9 +26,17 @@ const LoadedStory = ({ loading }: { loading: Promise<Story> }) => {
   const { lang, t } = useLang();
   const story = use(loading);
   const reader = useStoryReader(story);
-  const [listeningFrom, setListeningFrom] = useState<number | null>(null);
   const sections = story.blocks.flatMap((block, i) => (block.t === 'p' ? [] : [i]));
   const Heading = { h2: 'h2', h3: 'h3', p: 'p' } as const;
+
+  /** While the story is read aloud, a click on a sentence moves the voice there. The player does the same for the keyboard. */
+  const onTextClick = ({ target }: MouseEvent) => {
+    if (!reader.reading || !(target instanceof Element) || target.closest('a')) return;
+    // Somebody who marks text to copy it does not want to jump.
+    if (!getSelection()?.isCollapsed) return;
+    const line = target.closest('[data-line]')?.getAttribute('data-line');
+    if (line) reader.playFrom(Number(line));
+  };
 
   return (
     <main>
@@ -41,38 +50,20 @@ const LoadedStory = ({ loading }: { loading: Promise<Story> }) => {
             <PlayIntroButton story={story} />
             <button type="button" className="button quiet" onClick={reader.toggle}>
               {reader.reading ? <StopIcon /> : <PlayIcon />}
-              {reader.reading ? t.stop : t.listen}
-            </button>
-            <button
-              type="button"
-              className="button quiet"
-              onClick={() => {
-                // Whoever is already listening goes on from the same paragraph.
-                setListeningFrom(reader.reading ? Math.max(0, reader.line) : savedPlace(story));
-                reader.stop();
-              }}
-            >
-              <ScreenIcon />
-              {t.listeningMode}
+              {reader.reading ? t.stop : reader.started ? t.goOnListening : t.listen}
             </button>
             <LikeButton slug={story.slug} />
           </div>
         </div>
       </div>
 
-      {reader.reading && (
-        <button
-          type="button"
-          className="round-button floating-pause"
-          aria-label={reader.paused ? t.play : t.pause}
-          onClick={reader.togglePause}
-        >
-          {reader.paused ? <PlayIcon /> : <PauseIcon />}
-        </button>
-      )}
-
       <div className="story-columns pad">
-        <article className="story-text" lang={story.bodyLang} dir={dirOf(story.bodyLang)}>
+        <article
+          className={reader.reading ? 'story-text listening' : 'story-text'}
+          lang={story.bodyLang}
+          dir={dirOf(story.bodyLang)}
+          onClick={onTextClick}
+        >
           {story.bodyLang !== lang && (
             <p className="story-notice" lang={lang} dir={dirOf(lang)}>
               {t.untranslated}
@@ -80,19 +71,27 @@ const LoadedStory = ({ loading }: { loading: Promise<Story> }) => {
           )}
           {story.blocks.map((block, i) => {
             const Tag = Heading[block.t];
-            const scene = block.t === 'p' ? undefined : sectionScene(story.slug, sections.indexOf(i) + 1);
+            const section = sections.findLastIndex((start) => start <= i);
+            const paragraph = i - (sections[section] ?? 0);
+            const scene = chapterScene(story.slug, section + 1, paragraph);
+            const first = reader.firstLine(i);
             return (
               <Fragment key={i}>
                 {scene !== undefined && (
-                  <div className="section-scene">
-                    <ChapterScene slug={story.slug} name={scene} />
-                  </div>
+                  <StoryPicture slug={story.slug} name={scene} opens={paragraph === 0} />
                 )}
-                <Tag
-                  ref={i === reader.line ? reader.follow : undefined}
-                  className={i === reader.line ? 'reading' : undefined}
-                >
-                  <RichText nodes={block.c} />
+                <Tag>
+                  {story.sentences[i]?.map((sentence, n) => (
+                    <Fragment key={n}>
+                      {n > 0 && ' '}
+                      <span
+                        data-line={first + n}
+                        className={first + n === reader.line ? 'sentence reading' : 'sentence'}
+                      >
+                        <RichText nodes={sentence.c} />
+                      </span>
+                    </Fragment>
+                  ))}
                 </Tag>
               </Fragment>
             );
@@ -140,81 +139,7 @@ const LoadedStory = ({ loading }: { loading: Promise<Story> }) => {
           </ol>
         </div>
       </section>
-      {listeningFrom !== null && (
-        <ListeningMode
-          story={story}
-          sections={sections}
-          from={listeningFrom}
-          onClose={() => setListeningFrom(null)}
-        />
-      )}
+      {reader.reading && <StoryPlayer story={story} sections={sections} reader={reader} />}
     </main>
   );
-};
-
-/** Reads the story aloud and says which paragraph is being read. */
-const useStoryReader = (story: Story) => {
-  const [line, setLine] = useState(-1);
-  /** Stays true while paused. */
-  const [reading, setReading] = useState(false);
-  const [paused, setPaused] = useState(false);
-  const narrator = useRef<Narrator | null>(null);
-  const intro = useIntro();
-
-  const end = () => {
-    narrator.current?.stop();
-    narrator.current = null;
-    setReading(false);
-    setPaused(false);
-    setLine(-1);
-  };
-
-  const start = () => {
-    setReading(true);
-    narrator.current = narrate({
-      lang: story.bodyLang,
-      lines: story.blocks.map((block) => toPlainText(block.c)),
-      src: mediaUrl(story.audio.story),
-      times: story.audio.storyTimes,
-      rate: 0.92,
-      pause: 350,
-      onLine: setLine,
-      onEnd: end,
-    });
-  };
-
-  const togglePause = () => {
-    if (paused) narrator.current?.resume();
-    else narrator.current?.pause();
-    setPaused(!paused);
-  };
-
-  // Two voices at once would be unreadable, so the introduction takes over from the story.
-  const [introWasPlaying, setIntroWasPlaying] = useState(intro.playing);
-  if (introWasPlaying !== intro.playing) {
-    setIntroWasPlaying(intro.playing);
-    if (intro.playing) {
-      setReading(false);
-      setPaused(false);
-      setLine(-1);
-    }
-  }
-  useEffect(() => {
-    if (intro.playing) narrator.current?.stop();
-  }, [intro.playing]);
-
-  useEffect(() => () => narrator.current?.stop(), []);
-
-  return {
-    line,
-    reading,
-    paused,
-    stop: end,
-    toggle: () => (reading ? end() : start()),
-    togglePause,
-    // Runs again on every render. A pause leaves the page where it is, and going on returns to the paragraph.
-    follow: (element: HTMLElement | null) => {
-      if (!paused) element?.scrollIntoView({ block: 'center', behavior: 'smooth' });
-    },
-  };
 };

@@ -193,7 +193,7 @@ contents/<lang>/audio/<slug>/story.words.json
 ```
 
 - A `times.json` file lists the second at which each line starts in the finished mix, such as `[2.5, 5.26]`. Captions follow it. It needs one time per `intro` line, or per heading and paragraph of the story. Make it new after every mix.
-- `story.words.json` holds the start of every word, one list per heading or paragraph. The mixer writes it when it is given a fifth file name. The subtitles of the listening mode follow it. If it is missing or no longer fits the text, they are timed by length and `validate` says so.
+- `story.words.json` holds the start of every word, one list per heading or paragraph. The mixer writes it when it is given a fifth file name. The marked sentence on the reading page follows it, and so does the jump to a clicked sentence. If it is missing or no longer fits the text, sentences are timed by length and `validate` says so.
 - The build finds them. No code changes.
 - Plan for about five hours of audio, or roughly 220 MB at 96 kbps. Git LFS stores the recordings (see `.gitattributes`). Everyone who clones the repository needs it: `brew install git-lfs`, then `git lfs install`.
 - Publish only audio made on a paid plan.

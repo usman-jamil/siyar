@@ -71,7 +71,7 @@ packages/content/              project "content". Runs in Node only
   src/types.ts                 the contract between the scripts and the site. Start here
   src/markdown.ts              Markdown -> Block[] and Inline[]
   src/load.ts                  reads, checks and combines both languages
-  src/captions.ts              splits paragraphs into subtitles
+  src/sentences.ts             divides paragraphs into sentences, with their links and reference marks
   src/build.ts                 writes packages/content/dist, copies audio
   src/narration.ts             text for recording
   src/script.ts                reads and checks the recording scripts
@@ -178,8 +178,8 @@ Read `docs/picture-guide.md` first. Pictures are made with an image model and co
 - The box is 1600 x 900. The subject stands on the right, around x = 1180, and the left third is quiet, because the title sits there. In Urdu the whole picture is mirrored by CSS, so there is never lettering in it.
 - Covers: `cover.webp` at 2048 px, and `cover-small.webp` at 640 px for the cards of the home page. Phones show only the right part. Check at 390 px wide. A cover that reaches high into the sky goes into `tall` in `src/index.tsx`.
 - Inside a story: `pictures/<slug>/3.5.webp` is section 3, paragraph 5. Name it in `src/chapters/<slug>.tsx` and list the same keys in `chapters/index.ts`, in order. That file loads the pictures only with their story, so never import a chapter file from anywhere else.
-- Paragraph 0 is the picture of a section, and every section needs one. The reading page shows it above the heading. Other keys appear only in the listening mode, when the voice reaches that paragraph, so check them when paragraphs are added or removed. The next picture is fetched while the present one is shown.
-- Only the lower part is sure to be seen on wide screens. Keep the subject below y = 350, and small things above y = 850, because the listening mode fades out at the bottom.
+- Paragraph 0 is the picture of a section, and every section needs one. It stands above the heading. Every other picture stands above its own paragraph, so check the keys when paragraphs are added or removed. Each picture is fetched shortly before it comes into view. Do not show the same picture twice close together.
+- Inside a story the picture is cut to 2:1 and loses the top, so keep the subject below y = 350.
 - Movement on a cover: `Halo` with the class `pulse` on the light in the picture, and `Dust`. It runs only inside an element with the class `live`, in 5-second loops. Give `Halo` a new place when the cover changes. Use `random(seed)`, never `Math.random()`, and take gradient ids from `gradients.tsx`.
 
 ### Change interface text
@@ -223,7 +223,10 @@ Put the file in `contents/<lang>/audio/<slug>/`. The build finds it. No code cha
 - Only one voice at a time. Playing an introduction stops the story.
 - Captions follow `intro.times.json` or `story.times.json` beside the recording: the second each line starts, one per intro line or story block. Without that file they are matched by word count, which drifts by seconds when there are pauses. A new recording or mix needs new times.
 
-- The listening mode (`listening-mode.tsx`) shows one sentence at a time, only in the language of the page. The owner decided not to mix languages.
+- There is one way to listen: "Listen to the story" on the reading page. The owner removed the separate listening mode on 2 January 2027. Languages are never mixed.
+- `use-story-reader.ts` follows the voice by sentence. While it reads, a click on a sentence or heading moves the voice there. Before that a click does nothing, so that nobody starts sound by accident. Links, reference marks and marked text keep working.
+- The page scrolls only when the sentence nears the edge of the screen. If the reader scrolls away, it stops following until they come back or press "Back to the voice".
+- The bar at the bottom (`story-player.tsx`) does everything the clicks do, so the keyboard reaches it too.
 - `story.words.json` gives each sentence its time. After a new mix, make it again together with `story.times.json`.
 - The paragraph where a listener stopped is kept in `localStorage` on their device. The stories they liked are kept there too. Nothing else is stored, and only a like is sent.
 

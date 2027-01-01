@@ -10,7 +10,7 @@ import './styles/banner.css';
 import './styles/shelf.css';
 import './styles/story.css';
 import './styles/intro-player.css';
-import './styles/listening-mode.css';
+import './styles/player.css';
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter, MemoryRouter } from 'react-router';

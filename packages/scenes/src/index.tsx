@@ -70,22 +70,9 @@ export const HomeScene = () => (
   </svg>
 );
 
-/** Which picture belongs to a block of the story. `starts` holds the block number of every heading. */
-export const chapterSceneAt = (slug: string, starts: number[], block: number): string | undefined =>
-  chapters[slug]?.at.findLast((key) => {
-    const [section = 0, paragraph = 0] = key.split('.').map(Number);
-    return (starts[section - 1] ?? Infinity) + paragraph <= block;
-  });
-
-/** The picture after this one, so that it can be fetched before it is needed. An empty name is the cover. */
-export const nextChapterScene = (slug: string, name: string): string | undefined => {
-  const at = chapters[slug]?.at ?? [];
-  return at[at.indexOf(name) + 1];
-};
-
-/** The picture that opens a section, if it has one. */
-export const sectionScene = (slug: string, section: number): string | undefined =>
-  chapters[slug]?.at.find((key) => key === `${section}.0`);
+/** The picture that stands before a paragraph, if it has one. Sections count from 1. Paragraph 0 is the heading. */
+export const chapterScene = (slug: string, section: number, paragraph: number): string | undefined =>
+  chapters[slug]?.at.find((key) => key === `${section}.${paragraph}`);
 
 type Drawings = Awaited<ReturnType<NonNullable<(typeof chapters)[string]>['load']>>;
 

@@ -2,18 +2,6 @@
   height: min(68vh, 600px);
   min-height: 420px;
 }
-/* Pauses the reading from anywhere on the page. */
-.floating-pause {
-  position: fixed;
-  z-index: 4;
-  inset-block-end: calc(20px + env(safe-area-inset-bottom));
-  inset-inline-end: max(4vw, 16px);
-  width: 60px;
-  height: 60px;
-  box-shadow:
-    0 0 0 1px #15100e80,
-    0 6px 20px #000a;
-}
 .story-columns {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 300px;
@@ -31,7 +19,6 @@
 .story-text p {
   max-width: 66ch;
   margin: 0 0 1.05em;
-  border-radius: 4px;
 }
 .story-text h2 {
   margin: 1.5em 0 0.6em;
@@ -41,9 +28,29 @@
   margin: 1.4em 0 0.5em;
   font-size: 24px;
 }
-.story-text .reading {
-  background: #38c3b026;
-  box-shadow: 0 0 0 10px #38c3b026;
+/* Each line of a long sentence gets its own rounded ends. */
+.sentence {
+  border-radius: 4px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+.listening .sentence {
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .listening .sentence:hover {
+    background: #f7ecdb1a;
+  }
+}
+.listening .sentence.reading {
+  background: linear-gradient(#38c3b03d, #38c3b03d) center / 100% var(--mark, 100%) no-repeat;
+}
+/* Nastaliq letters are taller than their line, so full marks of two lines would overlap. */
+.story-text[lang='ur'] {
+  --mark: 86%;
+}
+.story-text[lang='ur'] :is(h2, h3) {
+  --mark: 74%;
 }
 .story-text .story-notice {
   max-width: none;
@@ -138,19 +145,22 @@
     display: none;
   }
 }
-/* The picture that opens a section. */
-.section-scene {
+/* A picture inside the story, above the paragraph or heading it belongs to. */
+.story-picture {
   position: relative;
   aspect-ratio: 2 / 1;
   max-width: 66ch;
-  margin-block: 2.4em 0;
+  margin-block: 1.7em 1.3em;
   overflow: hidden;
   border-radius: 8px;
   background: var(--panel);
 }
-.section-scene:first-child {
+.story-picture.opens {
+  margin-block: 2.4em 0;
+}
+.story-picture:first-child {
   margin-block-start: 0;
 }
-.section-scene + :is(h2, h3) {
+.story-picture.opens + :is(h2, h3) {
   margin-block-start: 1em;
 }
